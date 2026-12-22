@@ -251,13 +251,17 @@ export function initBackground(canvas, isDark) {
     cancelAnimationFrame(raf);
     raf = 0;
     if (reduced.matches) draw(40);
-    else raf = requestAnimationFrame(frame);
+    else if (!document.hidden && document.hasFocus()) raf = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    cancelAnimationFrame(raf);
+    raf = 0;
   }
 
   let resizeTimer = 0;
   addEventListener("resize", () => {
-    cancelAnimationFrame(raf);
-    raf = 0;
+    stop();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       size();
@@ -266,6 +270,9 @@ export function initBackground(canvas, isDark) {
     }, RESIZE_SETTLE_MS);
   });
   reduced.addEventListener("change", start);
+  addEventListener("blur", stop);
+  addEventListener("focus", start);
+  document.addEventListener("visibilitychange", start);
 
   size();
   setPalette();

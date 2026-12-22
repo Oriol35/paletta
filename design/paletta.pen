@@ -1,0 +1,3503 @@
+{
+  "version": "2.21",
+  "children": [
+    {
+      "type": "frame",
+      "id": "E93oN",
+      "x": 0,
+      "y": 0,
+      "name": "Paletta / Workspace / Desktop / Light",
+      "context": "Single-screen workspace. Background is a decorative Bayer-dithered gradient; all content sits on solid panels. Images are processed client-side (Rust→WASM).",
+      "theme": {
+        "mode": "light"
+      },
+      "clip": true,
+      "width": 1440,
+      "height": 900,
+      "fill": {
+        "type": "shader",
+        "enabled": true,
+        "url": "bg-dither.glsl",
+        "uniforms": {
+          "u_pixel": 8,
+          "u_c1": "$bg-1",
+          "u_c2": "$bg-2",
+          "u_c3": "$bg-3",
+          "u_c4": "$bg-4"
+        }
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "W7TZw",
+          "name": "TopBar",
+          "width": "fill_container",
+          "height": 56,
+          "fill": "$surface",
+          "stroke": "$line",
+          "strokeWidth": 2,
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "$shadow",
+            "offset": {
+              "x": 4,
+              "y": 4
+            }
+          },
+          "padding": [
+            0,
+            8,
+            0,
+            16
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "ORINF",
+              "name": "Brand",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "K5nSc",
+                  "name": "BrandMark",
+                  "width": 20,
+                  "height": 20,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "F8CSl",
+                      "x": 0,
+                      "y": 0,
+                      "name": "MarkPixel1",
+                      "fill": "$bg-4",
+                      "width": 10,
+                      "height": 10
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "u93k15",
+                      "x": 10,
+                      "y": 0,
+                      "name": "MarkPixel2",
+                      "fill": "$accent",
+                      "width": 10,
+                      "height": 10
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Q8gqBG",
+                      "x": 0,
+                      "y": 10,
+                      "name": "MarkPixel3",
+                      "fill": "$bg-2",
+                      "width": 10,
+                      "height": 10
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "KGjdE",
+                      "x": 10,
+                      "y": 10,
+                      "name": "MarkPixel4",
+                      "fill": "$ink",
+                      "width": 10,
+                      "height": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Q6U3X",
+                  "name": "Wordmark",
+                  "fill": "$ink",
+                  "content": "PALETTA",
+                  "fontFamily": "$font-display",
+                  "fontSize": 20,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "C6n9U",
+                  "name": "Tagline",
+                  "fill": "$ink-muted",
+                  "content": "map images to a palette",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "EOyJA",
+              "name": "TopActions",
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "hP9G0",
+                  "name": "AddImagesButton",
+                  "context": "Opens the OS file picker (multi-select). Same as dropping files anywhere on the window. Added images land in Unsorted.",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "add-images"
+                  },
+                  "height": 40,
+                  "fill": "$surface",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Q75BuO",
+                      "name": "AddIcon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "image-plus",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kvsUc",
+                      "name": "AddLabel",
+                      "fill": "$ink",
+                      "content": "Add images",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "R6F4Bn",
+                  "name": "ThemeToggle",
+                  "context": "Toggles light/dark. Defaults to the OS preference; choice persisted locally.",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "theme-toggle",
+                    "aria": {
+                      "label": "Toggle dark mode"
+                    }
+                  },
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$surface",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "gCsrk",
+                      "name": "ThemeIcon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "moon",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FtGcl",
+                  "name": "ExportAllButton",
+                  "context": "Primary action. Processes every image in every batch at full resolution and downloads one .zip with a folder per batch. Disabled when no batch has images.",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "export-all",
+                    "analytics": {
+                      "event": "export.zip"
+                    }
+                  },
+                  "height": 40,
+                  "fill": "$accent",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "BVLu7",
+                      "name": "ExportIcon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "download",
+                      "library": "lucide",
+                      "fill": "$accent-ink"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tZSe2",
+                      "name": "ExportLabel",
+                      "fill": "$accent-ink",
+                      "content": "Export all  .zip",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Ts26m",
+          "name": "Body",
+          "width": "fill_container",
+          "height": "fill_container",
+          "gap": 16,
+          "children": [
+            {
+              "type": "frame",
+              "id": "nZw1B",
+              "name": "Sidebar",
+              "width": 360,
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ZZrqo",
+                  "name": "UnsortedTray",
+                  "context": "Holding area for images not yet assigned to a batch. Thumbnails are draggable into any batch.",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow",
+                    "offset": {
+                      "x": 4,
+                      "y": 4
+                    }
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "d3tcYR",
+                      "name": "TrayHeader",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 2
+                      },
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "G3SHKH",
+                          "name": "TrayHeaderTitle",
+                          "fill": "$ink",
+                          "content": "UNSORTED",
+                          "fontFamily": "$font-display",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "bDr68",
+                          "name": "TrayHeaderCount",
+                          "fill": "$ink-muted",
+                          "content": "3 images",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YfoCv",
+                      "name": "TrayBody",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Eemxx",
+                          "name": "TrayThumbs",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "G32wLs",
+                              "name": "TrayThumb_harbor",
+                              "context": "Draggable thumbnail (also keyboard: select + M to move to a batch). Hover shows filename and size.",
+                              "metadata": {
+                                "type": "unsplash",
+                                "username": "twirl",
+                                "link": "https://unsplash.com/@twirl",
+                                "author": "Sergey Konstantinov"
+                              },
+                              "width": "fill_container",
+                              "height": 96,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1788637531578-384fe87bcf5c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTkzOTl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              },
+                              "stroke": "$line",
+                              "strokeWidth": 2
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xpU6u",
+                              "name": "TrayThumb_forest",
+                              "context": "Draggable thumbnail (also keyboard: select + M to move to a batch). Hover shows filename and size.",
+                              "metadata": {
+                                "type": "unsplash",
+                                "username": "ljpuk",
+                                "link": "https://unsplash.com/@ljpuk",
+                                "author": "Lee Peterson"
+                              },
+                              "width": "fill_container",
+                              "height": 96,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1794895416931-572c3363306d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTkzOTl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              },
+                              "stroke": "$line",
+                              "strokeWidth": 2
+                            },
+                            {
+                              "type": "frame",
+                              "id": "V99jnK",
+                              "name": "TrayThumb_portrait",
+                              "context": "Draggable thumbnail (also keyboard: select + M to move to a batch). Hover shows filename and size.",
+                              "metadata": {
+                                "type": "unsplash",
+                                "username": "aodaihoian",
+                                "link": "https://unsplash.com/@aodaihoian",
+                                "author": "Ao Dai Hoi An for rent and sale Ao Dai photography in Hoi An"
+                              },
+                              "width": "fill_container",
+                              "height": 96,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1768017093195-952b3c7494be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0MDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              },
+                              "stroke": "$line",
+                              "strokeWidth": 2
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Byzn2",
+                          "name": "DropZone",
+                          "context": "Drop target for files/folders from the OS. Click opens the file picker. PNG, JPG, WebP, GIF (first frame).",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "drop-zone"
+                          },
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "$ink-muted",
+                          "strokeWidth": 2,
+                          "gap": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "kT1oK",
+                              "name": "DropIcon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "upload",
+                              "library": "lucide",
+                              "fill": "$ink-muted"
+                            },
+                            {
+                              "type": "text",
+                              "id": "migaG",
+                              "name": "DropLabel",
+                              "fill": "$ink-muted",
+                              "content": "Drop images here or click to browse",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "undVt",
+                  "name": "BatchesPanel",
+                  "context": "List of batches. Each batch = one palette + its images. Batches are drop targets.",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": "$surface",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow",
+                    "offset": {
+                      "x": 4,
+                      "y": 4
+                    }
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QeGZZ",
+                      "name": "BatchesHeader",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 2
+                      },
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gk03x",
+                          "name": "BatchesTitle",
+                          "fill": "$ink",
+                          "content": "BATCHES",
+                          "fontFamily": "$font-display",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Dnn3r",
+                          "name": "BatchesCount",
+                          "fill": "$ink-muted",
+                          "content": "3",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TTCW9",
+                      "name": "BatchList",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ASqGd",
+                          "name": "Batch_Coast",
+                          "context": "Batch card: click selects it (preview shows its images). Drop target for thumbnails. Click palette strip to change palette; double-click title to rename. State: selected",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "batch-card",
+                            "aria": {
+                              "role": "listitem"
+                            }
+                          },
+                          "width": "fill_container",
+                          "fill": "$surface",
+                          "stroke": "$line",
+                          "strokeWidth": 2,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "$shadow",
+                            "offset": {
+                              "x": 4,
+                              "y": 4
+                            }
+                          },
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "S2Tcw",
+                              "name": "BatchTitleRow",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "T9VW8",
+                                  "name": "BatchTitle",
+                                  "fill": "$ink",
+                                  "content": "Coast trip",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "cs2Da",
+                                  "name": "BatchMeta",
+                                  "fill": "$ink-muted",
+                                  "content": "Dusk 8 · 5 img",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "C8nb5a",
+                              "name": "PaletteStrip",
+                              "context": "Palette swatches in order. Click opens palette picker inline.",
+                              "width": "fill_container",
+                              "height": 14,
+                              "stroke": "$line",
+                              "strokeWidth": 2,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "DFTIq",
+                                  "name": "Swatch1",
+                                  "fill": "#1B1B2F",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "QQCPm",
+                                  "name": "Swatch2",
+                                  "fill": "#3E2A5C",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "l4rK7",
+                                  "name": "Swatch3",
+                                  "fill": "#8E3B6B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "quKB8",
+                                  "name": "Swatch4",
+                                  "fill": "#D9576A",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "I2VwhK",
+                                  "name": "Swatch5",
+                                  "fill": "#F28C5B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "E9Bwq",
+                                  "name": "Swatch6",
+                                  "fill": "#F9C46B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "cbRY4",
+                                  "name": "Swatch7",
+                                  "fill": "#7FB3A8",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "s9RRh",
+                                  "name": "Swatch8",
+                                  "fill": "#2F6F80",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZzlvN",
+                          "name": "Batch_Forest",
+                          "context": "Batch card: click selects it (preview shows its images). Drop target for thumbnails. Click palette strip to change palette; double-click title to rename. State: drop",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "batch-card",
+                            "aria": {
+                              "role": "listitem"
+                            }
+                          },
+                          "width": "fill_container",
+                          "fill": "$drop-hint",
+                          "stroke": "$accent",
+                          "strokeWidth": 2,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "nqdz4",
+                              "name": "BatchTitleRow",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "XhPfi",
+                                  "name": "BatchTitle",
+                                  "fill": "$ink",
+                                  "content": "Forest set",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "iCfHs",
+                                  "name": "BatchMeta",
+                                  "fill": "$ink",
+                                  "content": "Moss 4 · 2 img",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DAIPE",
+                              "name": "PaletteStrip",
+                              "context": "Palette swatches in order. Click opens palette picker inline.",
+                              "width": "fill_container",
+                              "height": 14,
+                              "stroke": "$line",
+                              "strokeWidth": 2,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "QZ0Wd",
+                                  "name": "Swatch1",
+                                  "fill": "#0F2A1D",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "fYrVa",
+                                  "name": "Swatch2",
+                                  "fill": "#2F5D3A",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "IbmLK",
+                                  "name": "Swatch3",
+                                  "fill": "#7FA650",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "lA35n",
+                                  "name": "Swatch4",
+                                  "fill": "#D4E39B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "f6yMP",
+                              "name": "DropHint",
+                              "width": "fill_container",
+                              "height": 32,
+                              "stroke": "$accent",
+                              "strokeWidth": 2,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "yRy3n",
+                                  "name": "DropHintIcon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "arrow-down-to-line",
+                                  "library": "lucide",
+                                  "fill": "$ink"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Wiy8v",
+                                  "name": "DropHintLabel",
+                                  "fill": "$ink",
+                                  "content": "Release to add 1 image",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fYeXh",
+                          "name": "Batch_Zine",
+                          "context": "Batch card: click selects it (preview shows its images). Drop target for thumbnails. Click palette strip to change palette; double-click title to rename. State: empty",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "batch-card",
+                            "aria": {
+                              "role": "listitem"
+                            }
+                          },
+                          "width": "fill_container",
+                          "fill": "$surface-muted",
+                          "stroke": "$line",
+                          "strokeWidth": 2,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "UhjU6",
+                              "name": "BatchTitleRow",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "tpoGT",
+                                  "name": "BatchTitle",
+                                  "fill": "$ink",
+                                  "content": "Zine scans",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "SvtYf",
+                                  "name": "BatchMeta",
+                                  "fill": "$ink-muted",
+                                  "content": "Ink 2 · empty",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yzOXB",
+                              "name": "PaletteStrip",
+                              "context": "Palette swatches in order. Click opens palette picker inline.",
+                              "width": "fill_container",
+                              "height": 14,
+                              "stroke": "$line",
+                              "strokeWidth": 2,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "GmNzI",
+                                  "name": "Swatch1",
+                                  "fill": "#1F1D2B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "f6RlHe",
+                                  "name": "Swatch2",
+                                  "fill": "#F1ECE0",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "XCnYZ",
+                              "name": "EmptyHint",
+                              "fill": "$ink-muted",
+                              "content": "Drag images here from Unsorted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g7sd3C",
+                      "name": "NewBatchButton",
+                      "context": "Creates an empty batch with the last-used palette and focuses its title for renaming.",
+                      "metadata": {
+                        "type": "interactive",
+                        "testId": "new-batch"
+                      },
+                      "width": "fill_container",
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "top": 2
+                      },
+                      "gap": 8,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "j3zXm",
+                          "name": "NewBatchIcon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "plus",
+                          "library": "lucide",
+                          "fill": "$ink"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ooTfD",
+                          "name": "NewBatchLabel",
+                          "fill": "$ink",
+                          "content": "New batch",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "b9cdgl",
+              "name": "PreviewPanel",
+              "context": "Side-by-side original vs. processed for the selected image of the selected batch.",
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": "$surface",
+              "stroke": "$line",
+              "strokeWidth": 2,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow",
+                "offset": {
+                  "x": 4,
+                  "y": 4
+                }
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tcKuV",
+                  "name": "PreviewHeader",
+                  "width": "fill_container",
+                  "height": 48,
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "bottom": 2
+                  },
+                  "padding": [
+                    0,
+                    8,
+                    0,
+                    16
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "pqZmk",
+                      "name": "PreviewTitleGroup",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PkMiq",
+                          "name": "PreviewBatchName",
+                          "fill": "$ink",
+                          "content": "COAST TRIP",
+                          "fontFamily": "$font-display",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "WnzhZ",
+                          "name": "PreviewFileMeta",
+                          "fill": "$ink-muted",
+                          "content": "03/05  seagull-pier.jpg  4032×3024",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CZn60",
+                      "name": "PreviewControls",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cIwNr",
+                          "name": "DitherToggle",
+                          "context": "Per-batch setting. Off = nearest colour only; On = ordered (Bayer) dithering. Preview updates live.",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "dither-toggle",
+                            "aria": {
+                              "role": "radiogroup",
+                              "label": "Dither"
+                            }
+                          },
+                          "height": 32,
+                          "stroke": "$line",
+                          "strokeWidth": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "H8HNwt",
+                              "name": "DitherOpt_Nodither",
+                              "height": "fill_container",
+                              "fill": "$surface",
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "oZ0Tx",
+                                  "name": "DitherOptLabel",
+                                  "fill": "$ink",
+                                  "content": "No dither",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xrjF4",
+                              "name": "DitherOpt_Dither",
+                              "height": "fill_container",
+                              "fill": "$ink",
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "wKDeu",
+                                  "name": "DitherOptLabel",
+                                  "fill": "$surface",
+                                  "content": "Dither",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KwOUH",
+                          "name": "DownloadOneButton",
+                          "context": "Downloads only this processed image as PNG.",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "download-one",
+                            "aria": {
+                              "label": "Download this image"
+                            }
+                          },
+                          "width": 32,
+                          "height": 32,
+                          "stroke": "$line",
+                          "strokeWidth": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ttHc7",
+                              "name": "DownloadOneIcon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "download",
+                              "library": "lucide",
+                              "fill": "$ink"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SrZSu",
+                  "name": "Panes",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UPNNc",
+                      "name": "OriginalPane",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "stroke": "$line",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Y1M6y8",
+                          "name": "OriginalPaneTag",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nxDCs",
+                              "name": "OriginalPaneLabel",
+                              "fill": "$ink",
+                              "content": "ORIGINAL",
+                              "fontFamily": "$font-display",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MImir",
+                          "name": "OriginalPaneImage",
+                          "context": "Untouched source image.",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1793416518118-4b174404c407?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "contain"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pQZI1",
+                      "name": "ProcessedPane",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "left": 2
+                      },
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cnXEf",
+                          "name": "ProcessedPaneTag",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bq5Rj",
+                              "name": "ProcessedPaneLabel",
+                              "fill": "$ink",
+                              "content": "DUSK 8",
+                              "fontFamily": "$font-display",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sxYo5",
+                              "name": "ProcessedPaneSwatches",
+                              "height": 10,
+                              "stroke": "$line",
+                              "strokeWidth": 1,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "b3m4xP",
+                                  "name": "MiniSwatch1",
+                                  "fill": "#1B1B2F",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "MPgSL",
+                                  "name": "MiniSwatch2",
+                                  "fill": "#3E2A5C",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "PKNQX",
+                                  "name": "MiniSwatch3",
+                                  "fill": "#8E3B6B",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "aoDKH",
+                                  "name": "MiniSwatch4",
+                                  "fill": "#D9576A",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "kv1Ua",
+                                  "name": "MiniSwatch5",
+                                  "fill": "#F28C5B",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "T7Nvr",
+                                  "name": "MiniSwatch6",
+                                  "fill": "#F9C46B",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "IzymG",
+                                  "name": "MiniSwatch7",
+                                  "fill": "#7FB3A8",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "B3fJk",
+                                  "name": "MiniSwatch8",
+                                  "fill": "#2F6F80",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kWeno",
+                          "name": "ProcessedPaneImage",
+                          "context": "Live result: each pixel mapped to nearest palette colour (OKLab) with optional dithering. In the app this is the WASM output.",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1793416518118-4b174404c407?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "contain"
+                          },
+                          "effect": {
+                            "type": "shader",
+                            "url": "palette-map.glsl",
+                            "uniforms": {
+                              "u_content": "pencil:object",
+                              "u_pixel": 3,
+                              "u_dither": 0.6,
+                              "u_count": 8,
+                              "u_p0": "#1B1B2F",
+                              "u_p1": "#3E2A5C",
+                              "u_p2": "#8E3B6B",
+                              "u_p3": "#D9576A",
+                              "u_p4": "#F28C5B",
+                              "u_p5": "#F9C46B",
+                              "u_p6": "#7FB3A8",
+                              "u_p7": "#2F6F80"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "QzbDF",
+              "name": "Carousel",
+              "context": "Vertical filmstrip of the selected batch's images. Arrow keys / scroll step one by one.",
+              "width": 128,
+              "height": "fill_container",
+              "fill": "$surface",
+              "stroke": "$line",
+              "strokeWidth": 2,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow",
+                "offset": {
+                  "x": 4,
+                  "y": 4
+                }
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ID6Ve",
+                  "name": "CarouselPrev",
+                  "context": "Previous image (↑)",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "CarouselPrev",
+                    "aria": {
+                      "label": "Previous image (↑)"
+                    }
+                  },
+                  "width": "fill_container",
+                  "height": 40,
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "bottom": 2
+                  },
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "wvtCv",
+                      "name": "CarouselPrevIcon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "chevron-up",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FAh03",
+                  "name": "CarouselStrip",
+                  "clip": true,
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VbZ21",
+                      "name": "CarouselItem1",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mGMbz",
+                          "name": "CarouselThumb1",
+                          "context": "Click to show this image in the preview.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "farnaz________",
+                            "link": "https://unsplash.com/@farnaz________",
+                            "author": "Farnaz Kohankhaki"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1747182922992-681e192d34b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$line",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "CbXqr",
+                          "name": "CarouselIndex1",
+                          "fill": "$ink-muted",
+                          "content": "01",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RvIZZ",
+                      "name": "CarouselItem2",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kybOH",
+                          "name": "CarouselThumb2",
+                          "context": "Click to show this image in the preview.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "anniespratt",
+                            "link": "https://unsplash.com/@anniespratt",
+                            "author": "Annie Spratt"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1627202888227-6f0b2c37e7d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDF8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$line",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "J4XO1X",
+                          "name": "CarouselIndex2",
+                          "fill": "$ink-muted",
+                          "content": "02",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kpfKy",
+                      "name": "CarouselItem3",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Gbps6",
+                          "name": "CarouselThumb3",
+                          "context": "Click to show this image in the preview. Currently selected.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "stormin1norman",
+                            "link": "https://unsplash.com/@stormin1norman",
+                            "author": "Norm Mast"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1793416518118-4b174404c407?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$accent",
+                          "strokeWidth": 4
+                        },
+                        {
+                          "type": "text",
+                          "id": "pbNWa",
+                          "name": "CarouselIndex3",
+                          "fill": "$ink",
+                          "content": "03",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Vyog8",
+                      "name": "CarouselItem4",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "q58znq",
+                          "name": "CarouselThumb4",
+                          "context": "Click to show this image in the preview.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "tanvir_mahmud",
+                            "link": "https://unsplash.com/@tanvir_mahmud",
+                            "author": "Tanvir"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1767410270579-2276029600be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$line",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "ujW8u",
+                          "name": "CarouselIndex4",
+                          "fill": "$ink-muted",
+                          "content": "04",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qpnHY",
+                      "name": "CarouselItem5",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "u34A9E",
+                          "name": "CarouselThumb5",
+                          "context": "Click to show this image in the preview.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "climatechangevi",
+                            "link": "https://unsplash.com/@climatechangevi",
+                            "author": "Karl Callwood"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1640107524850-108c17d70e06?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$line",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "EkUtj",
+                          "name": "CarouselIndex5",
+                          "fill": "$ink-muted",
+                          "content": "05",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UiiQf",
+                  "name": "CarouselNext",
+                  "context": "Next image (↓)",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "CarouselNext",
+                    "aria": {
+                      "label": "Next image (↓)"
+                    }
+                  },
+                  "width": "fill_container",
+                  "height": 40,
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 2
+                  },
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "lGkZH",
+                      "name": "CarouselNextIcon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "chevron-down",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "k34bSs",
+      "x": 1520,
+      "y": 0,
+      "name": "Paletta / Workspace / Desktop / Dark",
+      "context": "Single-screen workspace. Background is a decorative Bayer-dithered gradient; all content sits on solid panels. Images are processed client-side (Rust→WASM).",
+      "theme": {
+        "mode": "dark"
+      },
+      "clip": true,
+      "width": 1440,
+      "height": 900,
+      "fill": {
+        "type": "shader",
+        "enabled": true,
+        "url": "bg-dither.glsl",
+        "uniforms": {
+          "u_pixel": 8,
+          "u_c1": "$bg-1",
+          "u_c2": "$bg-2",
+          "u_c3": "$bg-3",
+          "u_c4": "$bg-4"
+        }
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "p7rMoc",
+          "name": "TopBar",
+          "width": "fill_container",
+          "height": 56,
+          "fill": "$surface",
+          "stroke": "$line",
+          "strokeWidth": 2,
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "$shadow",
+            "offset": {
+              "x": 4,
+              "y": 4
+            }
+          },
+          "padding": [
+            0,
+            8,
+            0,
+            16
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "Lme1B",
+              "name": "Brand",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "kJSdI",
+                  "name": "BrandMark",
+                  "width": 20,
+                  "height": 20,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "RoBU6",
+                      "x": 0,
+                      "y": 0,
+                      "name": "MarkPixel1",
+                      "fill": "$bg-4",
+                      "width": 10,
+                      "height": 10
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "P1EJp",
+                      "x": 10,
+                      "y": 0,
+                      "name": "MarkPixel2",
+                      "fill": "$accent",
+                      "width": 10,
+                      "height": 10
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "phRY5",
+                      "x": 0,
+                      "y": 10,
+                      "name": "MarkPixel3",
+                      "fill": "$bg-2",
+                      "width": 10,
+                      "height": 10
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "a0ine",
+                      "x": 10,
+                      "y": 10,
+                      "name": "MarkPixel4",
+                      "fill": "$ink",
+                      "width": 10,
+                      "height": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "aBMTn",
+                  "name": "Wordmark",
+                  "fill": "$ink",
+                  "content": "PALETTA",
+                  "fontFamily": "$font-display",
+                  "fontSize": 20,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "lsUwU",
+                  "name": "Tagline",
+                  "fill": "$ink-muted",
+                  "content": "map images to a palette",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iOnVp",
+              "name": "TopActions",
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "fSV3i",
+                  "name": "AddImagesButton",
+                  "context": "Opens the OS file picker (multi-select). Same as dropping files anywhere on the window. Added images land in Unsorted.",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "add-images"
+                  },
+                  "height": 40,
+                  "fill": "$surface",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "stpmH",
+                      "name": "AddIcon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "image-plus",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xFA2P",
+                      "name": "AddLabel",
+                      "fill": "$ink",
+                      "content": "Add images",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "u6cZM",
+                  "name": "ThemeToggle",
+                  "context": "Toggles light/dark. Defaults to the OS preference; choice persisted locally.",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "theme-toggle",
+                    "aria": {
+                      "label": "Toggle dark mode"
+                    }
+                  },
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$surface",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "cnw7u",
+                      "name": "ThemeIcon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "sun",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sFyEq",
+                  "name": "ExportAllButton",
+                  "context": "Primary action. Processes every image in every batch at full resolution and downloads one .zip with a folder per batch. Disabled when no batch has images.",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "export-all",
+                    "analytics": {
+                      "event": "export.zip"
+                    }
+                  },
+                  "height": 40,
+                  "fill": "$accent",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "K2o7m",
+                      "name": "ExportIcon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "download",
+                      "library": "lucide",
+                      "fill": "$accent-ink"
+                    },
+                    {
+                      "type": "text",
+                      "id": "lpE8Q",
+                      "name": "ExportLabel",
+                      "fill": "$accent-ink",
+                      "content": "Export all  .zip",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "LuMi4",
+          "name": "Body",
+          "width": "fill_container",
+          "height": "fill_container",
+          "gap": 16,
+          "children": [
+            {
+              "type": "frame",
+              "id": "kkIhe",
+              "name": "Sidebar",
+              "width": 360,
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "NrSlU",
+                  "name": "UnsortedTray",
+                  "context": "Holding area for images not yet assigned to a batch. Thumbnails are draggable into any batch.",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow",
+                    "offset": {
+                      "x": 4,
+                      "y": 4
+                    }
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "eiozO",
+                      "name": "TrayHeader",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 2
+                      },
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aBQsV",
+                          "name": "TrayHeaderTitle",
+                          "fill": "$ink",
+                          "content": "UNSORTED",
+                          "fontFamily": "$font-display",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "JsJee",
+                          "name": "TrayHeaderCount",
+                          "fill": "$ink-muted",
+                          "content": "3 images",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OZv5H",
+                      "name": "TrayBody",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "r8UBAG",
+                          "name": "TrayThumbs",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "S9PZ6",
+                              "name": "TrayThumb_harbor",
+                              "context": "Draggable thumbnail (also keyboard: select + M to move to a batch). Hover shows filename and size.",
+                              "metadata": {
+                                "type": "unsplash",
+                                "username": "twirl",
+                                "link": "https://unsplash.com/@twirl",
+                                "author": "Sergey Konstantinov"
+                              },
+                              "width": "fill_container",
+                              "height": 96,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1788637531578-384fe87bcf5c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTkzOTl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              },
+                              "stroke": "$line",
+                              "strokeWidth": 2
+                            },
+                            {
+                              "type": "frame",
+                              "id": "W9YFr",
+                              "name": "TrayThumb_forest",
+                              "context": "Draggable thumbnail (also keyboard: select + M to move to a batch). Hover shows filename and size.",
+                              "metadata": {
+                                "type": "unsplash",
+                                "username": "ljpuk",
+                                "link": "https://unsplash.com/@ljpuk",
+                                "author": "Lee Peterson"
+                              },
+                              "width": "fill_container",
+                              "height": 96,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1794895416931-572c3363306d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTkzOTl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              },
+                              "stroke": "$line",
+                              "strokeWidth": 2
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WpCg9",
+                              "name": "TrayThumb_portrait",
+                              "context": "Draggable thumbnail (also keyboard: select + M to move to a batch). Hover shows filename and size.",
+                              "metadata": {
+                                "type": "unsplash",
+                                "username": "aodaihoian",
+                                "link": "https://unsplash.com/@aodaihoian",
+                                "author": "Ao Dai Hoi An for rent and sale Ao Dai photography in Hoi An"
+                              },
+                              "width": "fill_container",
+                              "height": 96,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1768017093195-952b3c7494be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0MDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              },
+                              "stroke": "$line",
+                              "strokeWidth": 2
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tsmBf",
+                          "name": "DropZone",
+                          "context": "Drop target for files/folders from the OS. Click opens the file picker. PNG, JPG, WebP, GIF (first frame).",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "drop-zone"
+                          },
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "$ink-muted",
+                          "strokeWidth": 2,
+                          "gap": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "wrdKw",
+                              "name": "DropIcon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "upload",
+                              "library": "lucide",
+                              "fill": "$ink-muted"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KWaVi",
+                              "name": "DropLabel",
+                              "fill": "$ink-muted",
+                              "content": "Drop images here or click to browse",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jCg1g",
+                  "name": "BatchesPanel",
+                  "context": "List of batches. Each batch = one palette + its images. Batches are drop targets.",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": "$surface",
+                  "stroke": "$line",
+                  "strokeWidth": 2,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow",
+                    "offset": {
+                      "x": 4,
+                      "y": 4
+                    }
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WzQ6M",
+                      "name": "BatchesHeader",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 2
+                      },
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wklyO",
+                          "name": "BatchesTitle",
+                          "fill": "$ink",
+                          "content": "BATCHES",
+                          "fontFamily": "$font-display",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "YXLhj",
+                          "name": "BatchesCount",
+                          "fill": "$ink-muted",
+                          "content": "3",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hm323",
+                      "name": "BatchList",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TPWyP",
+                          "name": "Batch_Coast",
+                          "context": "Batch card: click selects it (preview shows its images). Drop target for thumbnails. Click palette strip to change palette; double-click title to rename. State: selected",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "batch-card",
+                            "aria": {
+                              "role": "listitem"
+                            }
+                          },
+                          "width": "fill_container",
+                          "fill": "$surface",
+                          "stroke": "$line",
+                          "strokeWidth": 2,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "$shadow",
+                            "offset": {
+                              "x": 4,
+                              "y": 4
+                            }
+                          },
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "HOB2E",
+                              "name": "BatchTitleRow",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "AlJGT",
+                                  "name": "BatchTitle",
+                                  "fill": "$ink",
+                                  "content": "Coast trip",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "sxyF1",
+                                  "name": "BatchMeta",
+                                  "fill": "$ink-muted",
+                                  "content": "Dusk 8 · 5 img",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XLmQu",
+                              "name": "PaletteStrip",
+                              "context": "Palette swatches in order. Click opens palette picker inline.",
+                              "width": "fill_container",
+                              "height": 14,
+                              "stroke": "$line",
+                              "strokeWidth": 2,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "cay8d",
+                                  "name": "Swatch1",
+                                  "fill": "#1B1B2F",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "MKRZg",
+                                  "name": "Swatch2",
+                                  "fill": "#3E2A5C",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "RUIUf",
+                                  "name": "Swatch3",
+                                  "fill": "#8E3B6B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "xpGcI",
+                                  "name": "Swatch4",
+                                  "fill": "#D9576A",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "gebjC",
+                                  "name": "Swatch5",
+                                  "fill": "#F28C5B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "pnX7f",
+                                  "name": "Swatch6",
+                                  "fill": "#F9C46B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "rLa6B",
+                                  "name": "Swatch7",
+                                  "fill": "#7FB3A8",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "lAWU3",
+                                  "name": "Swatch8",
+                                  "fill": "#2F6F80",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fl2Uv",
+                          "name": "Batch_Forest",
+                          "context": "Batch card: click selects it (preview shows its images). Drop target for thumbnails. Click palette strip to change palette; double-click title to rename. State: drop",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "batch-card",
+                            "aria": {
+                              "role": "listitem"
+                            }
+                          },
+                          "width": "fill_container",
+                          "fill": "$drop-hint",
+                          "stroke": "$accent",
+                          "strokeWidth": 2,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "rq8IP",
+                              "name": "BatchTitleRow",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Q0U3Ec",
+                                  "name": "BatchTitle",
+                                  "fill": "$ink",
+                                  "content": "Forest set",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "TyTWF",
+                                  "name": "BatchMeta",
+                                  "fill": "$ink",
+                                  "content": "Moss 4 · 2 img",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "izEP6",
+                              "name": "PaletteStrip",
+                              "context": "Palette swatches in order. Click opens palette picker inline.",
+                              "width": "fill_container",
+                              "height": 14,
+                              "stroke": "$line",
+                              "strokeWidth": 2,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "MqGld",
+                                  "name": "Swatch1",
+                                  "fill": "#0F2A1D",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "OgV3d",
+                                  "name": "Swatch2",
+                                  "fill": "#2F5D3A",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "c67ew",
+                                  "name": "Swatch3",
+                                  "fill": "#7FA650",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "K2m3Ce",
+                                  "name": "Swatch4",
+                                  "fill": "#D4E39B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pMYkC",
+                              "name": "DropHint",
+                              "width": "fill_container",
+                              "height": 32,
+                              "stroke": "$accent",
+                              "strokeWidth": 2,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "PgBV9",
+                                  "name": "DropHintIcon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "arrow-down-to-line",
+                                  "library": "lucide",
+                                  "fill": "$ink"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "VE4G7",
+                                  "name": "DropHintLabel",
+                                  "fill": "$ink",
+                                  "content": "Release to add 1 image",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e172H",
+                          "name": "Batch_Zine",
+                          "context": "Batch card: click selects it (preview shows its images). Drop target for thumbnails. Click palette strip to change palette; double-click title to rename. State: empty",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "batch-card",
+                            "aria": {
+                              "role": "listitem"
+                            }
+                          },
+                          "width": "fill_container",
+                          "fill": "$surface-muted",
+                          "stroke": "$line",
+                          "strokeWidth": 2,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "E7vVgC",
+                              "name": "BatchTitleRow",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "lKVLV",
+                                  "name": "BatchTitle",
+                                  "fill": "$ink",
+                                  "content": "Zine scans",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "VsmCa",
+                                  "name": "BatchMeta",
+                                  "fill": "$ink-muted",
+                                  "content": "Ink 2 · empty",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "u96nb",
+                              "name": "PaletteStrip",
+                              "context": "Palette swatches in order. Click opens palette picker inline.",
+                              "width": "fill_container",
+                              "height": 14,
+                              "stroke": "$line",
+                              "strokeWidth": 2,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "lYicE",
+                                  "name": "Swatch1",
+                                  "fill": "#1F1D2B",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "L1bXIg",
+                                  "name": "Swatch2",
+                                  "fill": "#F1ECE0",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "uCHYv",
+                              "name": "EmptyHint",
+                              "fill": "$ink-muted",
+                              "content": "Drag images here from Unsorted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Se0PK",
+                      "name": "NewBatchButton",
+                      "context": "Creates an empty batch with the last-used palette and focuses its title for renaming.",
+                      "metadata": {
+                        "type": "interactive",
+                        "testId": "new-batch"
+                      },
+                      "width": "fill_container",
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "top": 2
+                      },
+                      "gap": 8,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "L21XWt",
+                          "name": "NewBatchIcon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "plus",
+                          "library": "lucide",
+                          "fill": "$ink"
+                        },
+                        {
+                          "type": "text",
+                          "id": "EdXC7",
+                          "name": "NewBatchLabel",
+                          "fill": "$ink",
+                          "content": "New batch",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "P4ZZYV",
+              "name": "PreviewPanel",
+              "context": "Side-by-side original vs. processed for the selected image of the selected batch.",
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": "$surface",
+              "stroke": "$line",
+              "strokeWidth": 2,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow",
+                "offset": {
+                  "x": 4,
+                  "y": 4
+                }
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "N5zFi",
+                  "name": "PreviewHeader",
+                  "width": "fill_container",
+                  "height": 48,
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "bottom": 2
+                  },
+                  "padding": [
+                    0,
+                    8,
+                    0,
+                    16
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uEfdL",
+                      "name": "PreviewTitleGroup",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "E3Hkd",
+                          "name": "PreviewBatchName",
+                          "fill": "$ink",
+                          "content": "COAST TRIP",
+                          "fontFamily": "$font-display",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "VnuaR",
+                          "name": "PreviewFileMeta",
+                          "fill": "$ink-muted",
+                          "content": "03/05  seagull-pier.jpg  4032×3024",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hS47q",
+                      "name": "PreviewControls",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "rLJu4",
+                          "name": "DitherToggle",
+                          "context": "Per-batch setting. Off = nearest colour only; On = ordered (Bayer) dithering. Preview updates live.",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "dither-toggle",
+                            "aria": {
+                              "role": "radiogroup",
+                              "label": "Dither"
+                            }
+                          },
+                          "height": 32,
+                          "stroke": "$line",
+                          "strokeWidth": 2,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Zufz1",
+                              "name": "DitherOpt_Nodither",
+                              "height": "fill_container",
+                              "fill": "$surface",
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "AzGUi",
+                                  "name": "DitherOptLabel",
+                                  "fill": "$ink",
+                                  "content": "No dither",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "IfBig",
+                              "name": "DitherOpt_Dither",
+                              "height": "fill_container",
+                              "fill": "$ink",
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Alkz3",
+                                  "name": "DitherOptLabel",
+                                  "fill": "$surface",
+                                  "content": "Dither",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NE8Wu",
+                          "name": "DownloadOneButton",
+                          "context": "Downloads only this processed image as PNG.",
+                          "metadata": {
+                            "type": "interactive",
+                            "testId": "download-one",
+                            "aria": {
+                              "label": "Download this image"
+                            }
+                          },
+                          "width": 32,
+                          "height": 32,
+                          "stroke": "$line",
+                          "strokeWidth": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "wnOFo",
+                              "name": "DownloadOneIcon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "download",
+                              "library": "lucide",
+                              "fill": "$ink"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "NUddM",
+                  "name": "Panes",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "T6gEIE",
+                      "name": "OriginalPane",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "stroke": "$line",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "MNBxh",
+                          "name": "OriginalPaneTag",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JwwfG",
+                              "name": "OriginalPaneLabel",
+                              "fill": "$ink",
+                              "content": "ORIGINAL",
+                              "fontFamily": "$font-display",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fipLt",
+                          "name": "OriginalPaneImage",
+                          "context": "Untouched source image.",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1793416518118-4b174404c407?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "contain"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h42Tv",
+                      "name": "ProcessedPane",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "left": 2
+                      },
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hmfsR",
+                          "name": "ProcessedPaneTag",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BT94P",
+                              "name": "ProcessedPaneLabel",
+                              "fill": "$ink",
+                              "content": "DUSK 8",
+                              "fontFamily": "$font-display",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "j1ScdB",
+                              "name": "ProcessedPaneSwatches",
+                              "height": 10,
+                              "stroke": "$line",
+                              "strokeWidth": 1,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "h1gzO",
+                                  "name": "MiniSwatch1",
+                                  "fill": "#1B1B2F",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "feGC2",
+                                  "name": "MiniSwatch2",
+                                  "fill": "#3E2A5C",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "j21SS",
+                                  "name": "MiniSwatch3",
+                                  "fill": "#8E3B6B",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "oGqpq",
+                                  "name": "MiniSwatch4",
+                                  "fill": "#D9576A",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "bXeY8",
+                                  "name": "MiniSwatch5",
+                                  "fill": "#F28C5B",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "w1WMk",
+                                  "name": "MiniSwatch6",
+                                  "fill": "#F9C46B",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "uNtQl",
+                                  "name": "MiniSwatch7",
+                                  "fill": "#7FB3A8",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "Z7WKQ",
+                                  "name": "MiniSwatch8",
+                                  "fill": "#2F6F80",
+                                  "width": 10,
+                                  "height": "fill_container"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "veXc7",
+                          "name": "ProcessedPaneImage",
+                          "context": "Live result: each pixel mapped to nearest palette colour (OKLab) with optional dithering. In the app this is the WASM output.",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1793416518118-4b174404c407?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "contain"
+                          },
+                          "effect": {
+                            "type": "shader",
+                            "url": "palette-map.glsl",
+                            "uniforms": {
+                              "u_content": "pencil:object",
+                              "u_pixel": 3,
+                              "u_dither": 0.6,
+                              "u_count": 8,
+                              "u_p0": "#1B1B2F",
+                              "u_p1": "#3E2A5C",
+                              "u_p2": "#8E3B6B",
+                              "u_p3": "#D9576A",
+                              "u_p4": "#F28C5B",
+                              "u_p5": "#F9C46B",
+                              "u_p6": "#7FB3A8",
+                              "u_p7": "#2F6F80"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "z91nHL",
+              "name": "Carousel",
+              "context": "Vertical filmstrip of the selected batch's images. Arrow keys / scroll step one by one.",
+              "width": 128,
+              "height": "fill_container",
+              "fill": "$surface",
+              "stroke": "$line",
+              "strokeWidth": 2,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow",
+                "offset": {
+                  "x": 4,
+                  "y": 4
+                }
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "cAuUG",
+                  "name": "CarouselPrev",
+                  "context": "Previous image (↑)",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "CarouselPrev",
+                    "aria": {
+                      "label": "Previous image (↑)"
+                    }
+                  },
+                  "width": "fill_container",
+                  "height": 40,
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "bottom": 2
+                  },
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "kyr51",
+                      "name": "CarouselPrevIcon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "chevron-up",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FYEy7",
+                  "name": "CarouselStrip",
+                  "clip": true,
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Tzjbf",
+                      "name": "CarouselItem1",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "GvAzq",
+                          "name": "CarouselThumb1",
+                          "context": "Click to show this image in the preview.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "farnaz________",
+                            "link": "https://unsplash.com/@farnaz________",
+                            "author": "Farnaz Kohankhaki"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1747182922992-681e192d34b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$line",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "lgjKj",
+                          "name": "CarouselIndex1",
+                          "fill": "$ink-muted",
+                          "content": "01",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u9KMlt",
+                      "name": "CarouselItem2",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "t5FMro",
+                          "name": "CarouselThumb2",
+                          "context": "Click to show this image in the preview.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "anniespratt",
+                            "link": "https://unsplash.com/@anniespratt",
+                            "author": "Annie Spratt"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1627202888227-6f0b2c37e7d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDF8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$line",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "kUGNo",
+                          "name": "CarouselIndex2",
+                          "fill": "$ink-muted",
+                          "content": "02",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NyTeE",
+                      "name": "CarouselItem3",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vSvPG",
+                          "name": "CarouselThumb3",
+                          "context": "Click to show this image in the preview. Currently selected.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "stormin1norman",
+                            "link": "https://unsplash.com/@stormin1norman",
+                            "author": "Norm Mast"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1793416518118-4b174404c407?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$accent",
+                          "strokeWidth": 4
+                        },
+                        {
+                          "type": "text",
+                          "id": "gKm9U",
+                          "name": "CarouselIndex3",
+                          "fill": "$ink",
+                          "content": "03",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gFwPe",
+                      "name": "CarouselItem4",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dF54E",
+                          "name": "CarouselThumb4",
+                          "context": "Click to show this image in the preview.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "tanvir_mahmud",
+                            "link": "https://unsplash.com/@tanvir_mahmud",
+                            "author": "Tanvir"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1767410270579-2276029600be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$line",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "HXrjh",
+                          "name": "CarouselIndex4",
+                          "fill": "$ink-muted",
+                          "content": "04",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q4TV33",
+                      "name": "CarouselItem5",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "s6fr62",
+                          "name": "CarouselThumb5",
+                          "context": "Click to show this image in the preview.",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "climatechangevi",
+                            "link": "https://unsplash.com/@climatechangevi",
+                            "author": "Karl Callwood"
+                          },
+                          "width": "fill_container",
+                          "height": 72,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1640107524850-108c17d70e06?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTUzNTk0NDB8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "stroke": "$line",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "IOB1A",
+                          "name": "CarouselIndex5",
+                          "fill": "$ink-muted",
+                          "content": "05",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N8qso",
+                  "name": "CarouselNext",
+                  "context": "Next image (↓)",
+                  "metadata": {
+                    "type": "interactive",
+                    "testId": "CarouselNext",
+                    "aria": {
+                      "label": "Next image (↓)"
+                    }
+                  },
+                  "width": "fill_container",
+                  "height": 40,
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 2
+                  },
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "M4anza",
+                      "name": "CarouselNextIcon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "chevron-down",
+                      "library": "lucide",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "themes": {
+    "mode": [
+      "light",
+      "dark"
+    ]
+  },
+  "variables": {
+    "surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FBF7EF",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#17131F",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "surface-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#EFE7D8",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#221C2E",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "ink": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#1B1726",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#F3EEE3",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "ink-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#5E5870",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#A9A1BA",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "line": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#1B1726",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#5D5476",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "shadow": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#1B1726",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#05030A",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "accent": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FF5A36",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FF7A50",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "accent-ink": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#1B1726",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#17131F",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "drop-hint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FF5A361F",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FF7A5026",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "bg-1": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFF1D6",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#120D24",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "bg-2": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFC9A3",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#2B1850",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "bg-3": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F78FB3",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#6A2C8C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "bg-4": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#9C8CFF",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#E0568F",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "font-display": {
+      "type": "string",
+      "value": "Silkscreen"
+    },
+    "font-ui": {
+      "type": "string",
+      "value": "JetBrains Mono"
+    }
+  },
+  "fileToken": "b7f11ab7-7bbe-438a-a61c-2e7f9cc7e826"
+}

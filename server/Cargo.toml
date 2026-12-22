@@ -1,0 +1,5 @@
+[package]
+name = "paletta"
+version = "0.1.0"
+edition = "2024"
+description = "Local web server for Paletta (serves the embedded web app)"

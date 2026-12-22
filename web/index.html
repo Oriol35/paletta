@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paletta</title>
+  <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/silkscreen-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3Crect width='1' height='1' fill='%239c8cff'/%3E%3Crect x='1' width='1' height='1' fill='%23ff5a36'/%3E%3Crect y='1' width='1' height='1' fill='%23ffc9a3'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%231b1726'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme-init.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <header class="panel topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <h1>Paletta</h1>
+      <span class="tagline">map images to a palette</span>
+    </div>
+    <div class="actions">
+      <label class="btn" id="add-images" for="file-input" tabindex="0" role="button"><svg data-icon="image-plus"></svg><span>Add images</span></label>
+      <button class="btn icon" id="theme-toggle" type="button" aria-label="Toggle dark mode"><svg data-icon="moon"></svg></button>
+      <button class="btn primary" id="export-all" type="button" disabled><svg data-icon="download"></svg><span>Export all .zip</span></button>
+    </div>
+    <input type="file" id="file-input" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" multiple tabindex="-1">
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <section class="panel library" aria-labelledby="library-title">
+        <div class="panel-head">
+          <h2 id="library-title">Library</h2>
+          <span class="muted" id="library-count">0 images</span>
+        </div>
+        <div class="library-body">
+          <div class="thumb-grid" id="library-grid" role="listbox" aria-multiselectable="true" aria-label="Library images"></div>
+          <label class="dropzone" id="dropzone" for="file-input" tabindex="0" role="button"><svg data-icon="upload"></svg><span>Drop images here or click to browse</span></label>
+        </div>
+      </section>
+
+      <section class="panel batches" aria-labelledby="batches-title">
+        <div class="panel-head">
+          <h2 id="batches-title">Batches</h2>
+          <span class="muted" id="batches-count">0</span>
+        </div>
+        <ul class="batch-list" id="batch-list"></ul>
+        <div class="advanced" id="advanced">
+          <div class="adv-head">
+            <button class="adv-toggle" id="adv-toggle" type="button" aria-expanded="false" aria-controls="adv-body" title="Dither method and strength, smoothing, contrast and more for the selected batch"><span class="pixel-label">Advanced</span><i class="adv-dot" id="adv-dot" hidden title="Non-default settings"></i><svg data-icon="chevron-down" style="margin-left:auto"></svg></button>
+            <button class="btn small" id="adv-reset" type="button" title="Restore the default settings for this batch" hidden>Reset</button>
+          </div>
+          <div class="adv-body" id="adv-body" hidden></div>
+        </div>
+        <button class="new-batch" id="new-batch" type="button"><svg data-icon="plus"></svg>New batch</button>
+      </section>
+    </aside>
+
+    <section class="panel preview" aria-label="Preview">
+      <div class="panel-head preview-head">
+        <div class="preview-title">
+          <h2 id="preview-batch">No batch</h2>
+          <span class="muted" id="preview-meta"></span>
+        </div>
+        <div class="preview-controls">
+          <div class="segmented" role="radiogroup" aria-label="View">
+            <button type="button" role="radio" id="view-side" aria-checked="true" title="Original and result side by side, panning and zooming together (V)">Side by side</button>
+            <button type="button" role="radio" id="view-single" aria-checked="false" title="One image; press Space to flip between original and result (V)">Single</button>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Dither">
+            <button type="button" role="radio" id="dither-off" aria-checked="false" title="Nearest colour only (D)">No dither</button>
+            <button type="button" role="radio" id="dither-on" aria-checked="true" title="Ordered dithering (D)">Dither</button>
+          </div>
+          <button class="btn icon small" id="download-one" type="button" aria-label="Download this image" title="Download this image (PNG)" disabled><svg data-icon="download"></svg></button>
+        </div>
+      </div>
+      <div class="panes" id="panes" data-mode="side" data-show="processed">
+        <div class="viewport left" id="viewport-left">
+          <div class="vp-tag"><span class="pixel-label">Original</span></div>
+          <div class="vp-stage" id="stage-left" tabindex="0" aria-label="Original image. Scroll to zoom, drag to pan, double-click to toggle fit and 100%."><canvas id="canvas-original"></canvas></div>
+        </div>
+        <div class="viewport right" id="viewport-right">
+          <div class="vp-tag">
+            <button class="tag-opt" type="button" id="opt-original" aria-pressed="false" hidden>Original</button>
+            <button class="tag-opt" type="button" id="opt-processed" aria-pressed="true"><span id="processed-label">Processed</span></button>
+            <span class="mini-strip" id="processed-strip"></span>
+            <kbd class="space-hint" id="space-hint" hidden title="Press Space to flip between original and result">Space</kbd>
+            <span class="muted timing" id="timing"></span>
+          </div>
+          <div class="vp-stage" id="stage-right" tabindex="0" aria-label="Processed image. Scroll to zoom, drag to pan, double-click to toggle fit and 100%."><canvas id="canvas-processed"></canvas></div>
+        </div>
+        <div class="zoombar" role="group" aria-label="Zoom">
+          <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (-)"><svg data-icon="minus"></svg></button>
+          <button type="button" id="zoom-level" title="Actual size, 100% (1)">100%</button>
+          <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)"><svg data-icon="plus"></svg></button>
+          <button type="button" id="zoom-fit" title="Fit to window (0)">Fit</button>
+        </div>
+        <div class="preview-empty" id="preview-empty" hidden></div>
+      </div>
+    </section>
+
+    <nav class="panel carousel" aria-label="Images in batch">
+      <button class="carousel-arrow up" id="car-prev" type="button" aria-label="Previous image" title="Previous (↑)"><svg data-icon="chevron-up"></svg></button>
+      <ol class="carousel-strip" id="carousel" role="listbox" aria-label="Batch images"></ol>
+      <button class="carousel-arrow down" id="car-next" type="button" aria-label="Next image" title="Next (↓)"><svg data-icon="chevron-down"></svg></button>
+    </nav>
+  </main>
+
+  <div class="popover panel" id="palette-popover" role="dialog" aria-label="Choose palette" hidden></div>
+  <div class="window panel" id="palette-editor" role="dialog" aria-label="Palette editor" hidden></div>
+  <div class="toast panel" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

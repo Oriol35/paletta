@@ -1,0 +1,8 @@
+[package]
+name = "paletta-core"
+version = "0.1.0"
+edition = "2024"
+description = "Palette mapping and zip writing, compiled to WebAssembly"
+
+[lib]
+crate-type = ["cdylib", "rlib"]

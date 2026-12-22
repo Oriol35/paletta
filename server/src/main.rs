@@ -8,7 +8,7 @@
 //! Usage: paletta [--port 7878] [--host 127.0.0.1]
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::{IpAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::time::Duration;
 use std::{env, fs, thread};
@@ -98,6 +98,14 @@ fn is_loopback(host: &str) -> bool {
     matches!(host, "127.0.0.1" | "localhost" | "::1" | "[::1]")
 }
 
+/// Loopback, including IPv4 loopback mapped into IPv6 (::ffff:127.0.0.1).
+fn is_loopback_ip(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => v4.is_loopback(),
+        IpAddr::V6(v6) => v6.is_loopback() || v6.to_ipv4_mapped().is_some_and(|v4| v4.is_loopback()),
+    }
+}
+
 fn palettes_path() -> PathBuf {
     let base = env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
@@ -108,6 +116,9 @@ fn palettes_path() -> PathBuf {
 }
 
 fn handle(stream: TcpStream) -> std::io::Result<()> {
+    // The Host and Origin headers are chosen by the client, so on a non-loopback bind
+    // (--host 0.0.0.0) another machine could send "Host: localhost". Check the real peer too.
+    let local_peer = stream.peer_addr().is_ok_and(|a| is_loopback_ip(a.ip()));
     stream.set_read_timeout(Some(Duration::from_secs(10)))?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut out = stream;
@@ -119,7 +130,7 @@ fn handle(stream: TcpStream) -> std::io::Result<()> {
     let head_only = req.method == "HEAD";
     match (req.method.as_str(), req.path.as_str()) {
         ("GET" | "HEAD", "/api/palettes") => {
-            if !same_origin(&req) {
+            if !local_peer || !same_origin(&req) {
                 return respond(&mut out, "403 Forbidden", "text/plain", b"forbidden", head_only);
             }
             let body = fs::read(palettes_path()).unwrap_or_else(|_| b"[]".to_vec());
@@ -127,7 +138,7 @@ fn handle(stream: TcpStream) -> std::io::Result<()> {
         }
         ("PUT", "/api/palettes") => {
             let json = req.content_type.as_deref().is_some_and(|c| c.starts_with("application/json"));
-            if !same_origin(&req) || !json {
+            if !local_peer || !same_origin(&req) || !json {
                 return respond(&mut out, "403 Forbidden", "text/plain", b"forbidden", false);
             }
             if !req.body.trim_ascii_start().starts_with(b"[") {

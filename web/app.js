@@ -1266,18 +1266,27 @@ async function persistPalettes(okMessage) {
 
 // ----------------------------------------------------------------- toast --
 
-let toastTimer = null;
-let toastExpire = null;
+const TOAST_MS = 6000;
+const toastQueue = [];
+let toastShown = null;
+let toastTimer = 0;
+
+/** Queues a message; `action` ({ label, fn, onExpire }) adds a button such as Undo. */
 function toast(msg, action) {
+  const same = (t) => t.msg === msg && !t.action && !action;
+  if ((toastShown && same(toastShown)) || toastQueue.some(same)) return;
+  toastQueue.push({ msg, action });
+  if (!toastShown) showNextToast();
+}
+
+function showNextToast() {
   const el = $("toast");
-  clearTimeout(toastTimer);
-  toastExpire?.();
-  toastExpire = action?.onExpire || null;
-  const hide = () => {
+  toastShown = toastQueue.shift() ?? null;
+  if (!toastShown) {
     el.hidden = true;
-    toastExpire?.();
-    toastExpire = null;
-  };
+    return;
+  }
+  const { msg, action } = toastShown;
   el.replaceChildren(
     ...[h("span", {}, msg),
     action &&
@@ -1285,15 +1294,23 @@ function toast(msg, action) {
         class: "btn",
         type: "button",
         onclick: () => {
-          toastExpire = null;
-          el.hidden = true;
           clearTimeout(toastTimer);
+          toastShown = null;
           action.fn();
+          showNextToast();
         },
       }, action.label)].filter(Boolean)
   );
   el.hidden = false;
-  toastTimer = setTimeout(hide, action ? 7000 : 4000);
+  startToastTimer();
+}
+
+function startToastTimer() {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastShown?.action?.onExpire?.();
+    showNextToast();
+  }, TOAST_MS);
 }
 
 // ----------------------------------------------------------------- theme --
@@ -1404,6 +1421,8 @@ async function boot() {
   const fileInput = $("file-input");
   // The pickers are <label for="file-input">, so mouse clicks open the native dialog without
   // a scripted click (some browsers/webviews block those). Keyboard needs a small assist.
+  $("toast").addEventListener("pointerenter", () => clearTimeout(toastTimer));
+  $("toast").addEventListener("pointerleave", () => toastShown && startToastTimer());
   $("dropzone").addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();

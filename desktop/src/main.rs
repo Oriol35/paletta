@@ -8,12 +8,16 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Mutex;
 
 use tauri::ipc::{InvokeBody, Request};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::DialogExt;
 
 const MAX_PALETTES: usize = 1024 * 1024;
+
+/// Folder of the last export, so the next save dialog opens there.
+static LAST_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 fn palettes_path(app: &AppHandle) -> Result<PathBuf, String> {
     let base = app.path().data_dir().map_err(|e| e.to_string())?;
@@ -69,12 +73,22 @@ async fn save_file(app: AppHandle, request: Request<'_>) -> Result<bool, String>
     if let Some(ext) = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()) {
         dialog = dialog.add_filter(ext.to_uppercase(), &[ext.as_str()]);
     }
-    if let Some(dir) = app.path().download_dir().ok().filter(|d| d.is_dir()) {
+    // Last export folder, else Downloads, else home. Always set one: otherwise the
+    // dialog opens in the working directory, which for an AppImage is its read-only mount.
+    let last = LAST_DIR.lock().ok().and_then(|d| d.clone());
+    let start = [last, app.path().download_dir().ok(), app.path().home_dir().ok()]
+        .into_iter()
+        .flatten()
+        .find(|d| d.is_dir());
+    if let Some(dir) = start {
         dialog = dialog.set_directory(dir);
     }
     let Some(target) = dialog.blocking_save_file() else { return Ok(false) };
     let path = target.into_path().map_err(|e| e.to_string())?;
-    fs::write(path, bytes).map_err(|e| e.to_string())?;
+    fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    if let (Some(dir), Ok(mut last)) = (path.parent(), LAST_DIR.lock()) {
+        *last = Some(dir.to_path_buf());
+    }
     Ok(true)
 }
 

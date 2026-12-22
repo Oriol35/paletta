@@ -103,15 +103,24 @@ function valid(p) {
   );
 }
 
+// In the desktop app (Tauri) palettes go through IPC; in the browser, through the local server.
+const tauri = globalThis.__TAURI__?.core;
+
 export async function loadSaved() {
-  const res = await fetch("/api/palettes");
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const list = await res.json();
+  let list;
+  if (tauri) {
+    list = JSON.parse(await tauri.invoke("load_palettes"));
+  } else {
+    const res = await fetch("/api/palettes");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    list = await res.json();
+  }
   return Array.isArray(list) ? list.filter(valid).map((p) => ({ ...p, custom: true })) : [];
 }
 
 export async function storeSaved(list) {
   const body = JSON.stringify(list.map(({ id, name, colors }) => ({ id, name, colors })), null, 2);
+  if (tauri) return tauri.invoke("save_palettes", { body });
   const res = await fetch("/api/palettes", { method: "PUT", headers: { "Content-Type": "application/json" }, body });
   if (!res.ok) throw new Error("HTTP " + res.status);
 }

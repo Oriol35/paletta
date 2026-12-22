@@ -21,8 +21,9 @@ A small self-hosted web app that maps images onto colour palettes, pixel-art sty
 - Animated pixel-art background: starry sky with aurora (dark) or a slowly swirling sunset (light).
 - **Export all** downloads one `.zip` with a folder per batch, at full resolution.
 
-Images never leave your machine: all processing runs in the browser via WebAssembly. The local
-server only serves the app and stores your saved palettes.
+Images never leave your machine: all processing runs in WebAssembly. Paletta comes two ways:
+a **desktop app** (its own window, Tauri) and a **local server** you open in your browser. Both run
+the same web app and share the same saved palettes.
 
 ## Requirements
 
@@ -34,9 +35,34 @@ rustup default stable
 rustup target add wasm32-unknown-unknown
 ```
 
-No Node, npm or wasm-bindgen needed. The project has zero third-party crates.
+No Node, npm or wasm-bindgen needed. The server and core have zero third-party crates.
 
-## Build & run
+For the desktop app you also need WebKitGTK and the Tauri CLI:
+
+```sh
+sudo pacman -S --needed webkit2gtk-4.1 patchelf
+cargo install tauri-cli --version '^2' --locked
+```
+
+## Desktop app
+
+```sh
+./build.sh desktop     # target/release/paletta-desktop (about 5 MB, needs webkit2gtk-4.1 installed)
+./build.sh appimage    # target/release/bundle/appimage/Paletta_0.1.0_amd64.AppImage
+```
+
+The **AppImage** is the portable one: it bundles WebKitGTK (so it is about 100 MB), needs nothing
+installed, and runs after `chmod +x`. It only runs on systems whose glibc is at least as new as the
+one it was built on, so build release AppImages on an older distro (e.g. Ubuntu 22.04 in Docker or CI)
+if they must run on older systems.
+
+Exports open a native save dialog. Saved palettes are the same file the server uses
+(`~/.local/share/paletta/palettes.json`; `%APPDATA%\paletta\` on Windows).
+
+Windows: build on Windows with `cargo tauri build --no-bundle` inside `desktop/`. The resulting
+`.exe` is portable on Windows 10/11 (it uses the WebView2 runtime that ships with Windows).
+
+## Local server
 
 ```sh
 ./build.sh
@@ -87,6 +113,8 @@ single WebGL fragment shader (`web/background.js`) drawn at low resolution and s
 nearest-neighbour; it is capped at about 20 fps and shows a still frame if your system asks for
 reduced motion.
 
-`server/` is a std-only HTTP server that embeds `web/` at compile time.
+`server/` is a std-only HTTP server that embeds `web/` at compile time. `desktop/` is a Tauri v2
+shell that loads the same `web/` folder; the page detects it (`window.__TAURI__`) and stores
+palettes and saves exports through Tauri commands instead of HTTP.
 
 Tests: `cargo test -p paletta-core`

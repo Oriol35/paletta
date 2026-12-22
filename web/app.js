@@ -14,12 +14,19 @@ let uid = 0;
 const newId = (p) => p + (++uid).toString(36) + Math.random().toString(36).slice(2, 6);
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
-function download(blob, name) {
+/** Saves a blob under a suggested name. Resolves false if the user cancelled. */
+async function download(blob, name) {
+  const tauri = globalThis.__TAURI__?.core;
+  if (tauri) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    return tauri.invoke("save_file", bytes, { headers: { "x-file-name": encodeURIComponent(name) } });
+  }
   const a = h("a", { href: URL.createObjectURL(blob), download: name });
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  return true;
 }
 
 /** Runs at most `limit` async jobs at once (image decoding is memory hungry). */
@@ -799,8 +806,8 @@ async function exportAll() {
     }
     const d = new Date();
     const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
-    download(new Blob([zipFinish()], { type: "application/zip" }), `paletta-${stamp}.zip`);
-    toast(`Exported ${plural(jobs.length, "image")} from ${folders.size === 1 ? "1 batch" : `${folders.size} batches`}`);
+    const saved = await download(new Blob([zipFinish()], { type: "application/zip" }), `paletta-${stamp}.zip`);
+    if (saved) toast(`Exported ${plural(jobs.length, "image")} from ${folders.size === 1 ? "1 batch" : `${folders.size} batches`}`);
   } catch (e) {
     toast(`Export failed: ${e.message}. Try fewer or smaller images.`);
   } finally {
@@ -815,7 +822,7 @@ async function downloadOne() {
   if (!b || !img) return;
   try {
     const blob = await processFull(img, b);
-    download(blob, `${safeName(baseName(img.name)) || "image"}-${safeName(palette(b.paletteId).name).replace(/\s+/g, "-").toLowerCase()}.png`);
+    await download(blob, `${safeName(baseName(img.name)) || "image"}-${safeName(palette(b.paletteId).name).replace(/\s+/g, "-").toLowerCase()}.png`);
   } catch (e) {
     toast(`Couldn't process ${img.name}: ${e.message}`);
   }

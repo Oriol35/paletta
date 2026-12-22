@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Builds Paletta: the WebAssembly core first (embedded into the server), then the server binary.
+# Builds Paletta. The WebAssembly core is always built first (both apps embed web/).
+#
+#   ./build.sh            local server binary    -> target/release/paletta
+#   ./build.sh desktop    desktop app (Tauri)    -> target/release/paletta-desktop
+#   ./build.sh appimage   portable Linux app     -> target/release/bundle/appimage/Paletta_*.AppImage
 set -euo pipefail
 cd "$(dirname "$0")"
+what="${1:-server}"
 
 if ! command -v cargo >/dev/null; then
   echo "cargo not found. Install Rust first: sudo pacman -S --needed rustup && rustup default stable" >&2
@@ -14,8 +19,38 @@ fi
 
 cargo build -p paletta-core --release --target wasm32-unknown-unknown
 cp target/wasm32-unknown-unknown/release/paletta_core.wasm web/paletta_core.wasm
-cargo build -p paletta --release
 
-echo
-echo "Built target/release/paletta ($(du -h target/release/paletta | cut -f1))"
-echo "Run it with: ./target/release/paletta"
+need_tauri() {
+  if ! cargo tauri --version >/dev/null 2>&1; then
+    echo "Tauri CLI not found. Install it: cargo install tauri-cli --version '^2' --locked" >&2
+    exit 1
+  fi
+}
+
+case "$what" in
+  server)
+    cargo build -p paletta --release
+    echo
+    echo "Built target/release/paletta ($(du -h target/release/paletta | cut -f1))"
+    echo "Run it with: ./target/release/paletta"
+    ;;
+  desktop)
+    need_tauri
+    (cd desktop && cargo tauri build --no-bundle)
+    echo
+    echo "Built target/release/paletta-desktop ($(du -h target/release/paletta-desktop | cut -f1))"
+    ;;
+  appimage)
+    need_tauri
+    # On WSL the Windows PATH entries (/mnt/c/...) make linuxdeploy crash; drop them.
+    linux_path=$(printf %s "$PATH" | tr : '\n' | grep -v '^/mnt/' | paste -sd:)
+    (cd desktop && PATH="$linux_path" cargo tauri build)
+    img=$(ls -t target/release/bundle/appimage/*.AppImage | head -1)
+    echo
+    echo "Built $img ($(du -h "$img" | cut -f1))"
+    ;;
+  *)
+    echo "usage: ./build.sh [server|desktop|appimage]" >&2
+    exit 2
+    ;;
+esac

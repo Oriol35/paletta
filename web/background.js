@@ -5,7 +5,7 @@
 //
 // The shader renders one texel per "art pixel" into a texture, and a second pass copies it
 // nearest-neighbour onto a canvas that matches the screen pixel for pixel. Everything is
-// quantised to a handful of colours with an 8x8 Bayer matrix. Frames are capped at ~20 fps
+// quantised to a handful of colours with an 8x8 Bayer matrix. Frames are capped at ~12 fps
 // (slow motion reads better in pixel art and keeps the GPU idle); with
 // prefers-reduced-motion a single still frame is drawn instead.
 
@@ -145,7 +145,7 @@ void main(){
 }`;
 
 const CELL = 6; // CSS px per background pixel
-const FRAME_MS = 48; // ~20 fps
+const FRAME_MS = 83; // ~12 fps
 
 /**
  * @param {HTMLCanvasElement} canvas
@@ -191,7 +191,7 @@ export function initBackground(canvas, isDark) {
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const t0 = performance.now();
-  let cols = 1, rows = 1, dev = 1, raf = 0, last = 0;
+  let cols = 1, rows = 1, dev = 1, timer = 0;
 
   const cssColor = (name) => {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -240,23 +240,20 @@ export function initBackground(canvas, isDark) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    if (now - last < FRAME_MS) return;
-    last = now;
-    draw((now - t0) / 1000);
-  }
-
-  function start() {
-    cancelAnimationFrame(raf);
-    raf = 0;
-    if (reduced.matches) draw(40);
-    else if (!document.hidden && document.hasFocus()) raf = requestAnimationFrame(frame);
+  function frame() {
+    timer = setTimeout(frame, FRAME_MS);
+    draw((performance.now() - t0) / 1000);
   }
 
   function stop() {
-    cancelAnimationFrame(raf);
-    raf = 0;
+    clearTimeout(timer);
+    timer = 0;
+  }
+
+  function start() {
+    stop();
+    if (reduced.matches) draw(40);
+    else if (!document.hidden && document.hasFocus()) frame();
   }
 
   let resizeTimer = 0;

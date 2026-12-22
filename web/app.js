@@ -629,7 +629,7 @@ const stageLeft = $("stage-left");
 const stageRight = $("stage-right");
 const canvasOriginal = document.createElement("canvas");
 const canvasProcessed = document.createElement("canvas");
-const loader = new Loader($("loader"));
+const loader = new Loader($("loader"), { onShow: () => setBackgroundBusy("preview", true), onHide: () => setBackgroundBusy("preview", false) });
 const viewer = new Viewer({
   stages: [stageLeft, stageRight],
   canvases: [$("canvas-original"), $("canvas-processed")],
@@ -853,6 +853,7 @@ async function exportAll() {
   const jobs = S.batches.flatMap((b) => b.items.map((id) => [b, S.images.get(id)])).filter(([, img]) => img && !img.loading);
   if (!jobs.length) return;
   const run = (exportRun = { core: new CoreWorker(), cancelled: false });
+  setBackgroundBusy("export", true);
   S.exporting = true;
   renderChrome();
   const label = $("export-all").querySelector(".export-label");
@@ -892,6 +893,7 @@ async function exportAll() {
   } finally {
     run.core.terminate();
     exportRun = null;
+    setBackgroundBusy("export", false);
     S.exporting = false;
     $("export-all").removeAttribute("aria-label");
     renderChrome();
@@ -1322,6 +1324,7 @@ function startToastTimer() {
 // ----------------------------------------------------------------- theme --
 
 let redrawBackground = () => {};
+let setBackgroundBusy = () => {};
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 const isDark = () => (document.documentElement.dataset.theme || (prefersDark.matches ? "dark" : "light")) === "dark";
 function syncThemeIcon() {
@@ -1416,7 +1419,9 @@ function onKey(e) {
 
 async function boot() {
   document.querySelectorAll("svg[data-icon]").forEach((s) => hydrateIcon(s));
-  redrawBackground = initBackground($("bg"), isDark);
+  const background = initBackground($("bg"), isDark);
+  redrawBackground = background.redraw;
+  setBackgroundBusy = background.setBusy;
   prefersDark.addEventListener("change", () => {
     syncThemeIcon();
     redrawBackground();

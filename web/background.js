@@ -192,6 +192,7 @@ export function initBackground(canvas, isDark) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const t0 = performance.now();
   let cols = 1, rows = 1, dev = 1, timer = 0;
+  const busy = new Set();
 
   const cssColor = (name) => {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -253,7 +254,7 @@ export function initBackground(canvas, isDark) {
   function start() {
     stop();
     if (reduced.matches) draw(40);
-    else if (!document.hidden && document.hasFocus()) frame();
+    else if (!document.hidden && document.hasFocus() && !busy.size) frame();
   }
 
   let resizeTimer = 0;
@@ -275,9 +276,18 @@ export function initBackground(canvas, isDark) {
   setPalette();
   start();
 
-  return function redraw() {
-    setPalette();
-    size();
-    draw(reduced.matches ? 40 : (performance.now() - t0) / 1000);
+  return {
+    redraw() {
+      setPalette();
+      size();
+      draw(reduced.matches ? 40 : (performance.now() - t0) / 1000);
+    },
+    /** Freezes the animation while `reason` is busy, so heavy work gets the CPU. */
+    setBusy(reason, on) {
+      if (busy.has(reason) === on) return;
+      if (on) busy.add(reason);
+      else busy.delete(reason);
+      start();
+    },
   };
 }

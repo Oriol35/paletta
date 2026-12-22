@@ -7,8 +7,10 @@ const SCENE_SHARE = 0.42;
 
 /** The "Painting…" overlay over the preview, shown only when work takes longer than a moment. */
 export class Loader {
-  constructor(el) {
+  constructor(el, { onShow = () => {}, onHide = () => {} } = {}) {
     this.el = el;
+    this.onShow = onShow;
+    this.onHide = onHide;
     this.canvas = el.querySelector("canvas");
     this.dots = el.querySelector(".loader-dots");
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,6 +30,7 @@ export class Loader {
     this.pending = 0;
     clearInterval(this.timer);
     this.timer = 0;
+    if (!this.el.hidden) this.onHide();
     this.el.hidden = true;
   }
 
@@ -35,6 +38,7 @@ export class Loader {
     this.pending = 0;
     this.scene ??= new PaintScene();
     this.el.hidden = false;
+    this.onShow();
     this.draw();
     if (!this.reduced.matches) {
       this.timer = setInterval(() => {

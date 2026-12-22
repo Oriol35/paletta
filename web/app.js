@@ -4,6 +4,7 @@ import { BUILTIN, loadSaved, storeSaved } from "./palettes.js";
 import { initBackground } from "./background.js";
 import { h, icon, hydrateIcon, $, cssZoom, RESIZE_SETTLE_MS } from "./ui.js";
 import { Viewer } from "./viewer.js";
+import { Loader } from "./loader.js";
 import { openPaletteEditor, closePaletteEditor, isPaletteEditorOpen } from "./editor.js";
 
 // ---------------------------------------------------------------- helpers --
@@ -628,6 +629,7 @@ const stageLeft = $("stage-left");
 const stageRight = $("stage-right");
 const canvasOriginal = document.createElement("canvas");
 const canvasProcessed = document.createElement("canvas");
+const loader = new Loader($("loader"));
 const viewer = new Viewer({
   stages: [stageLeft, stageRight],
   canvases: [$("canvas-original"), $("canvas-processed")],
@@ -691,6 +693,7 @@ async function updatePreview() {
     return;
   }
   previewRunning = true;
+  loader.begin();
   try {
     await updatePreviewNow();
   } finally {
@@ -698,6 +701,8 @@ async function updatePreview() {
     if (previewQueued) {
       previewQueued = false;
       updatePreview();
+    } else {
+      loader.end();
     }
   }
 }

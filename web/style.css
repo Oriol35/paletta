@@ -23,6 +23,8 @@
   --accent-hover: #ff7352;
   --accent-ink: #1b1726;
   --drop-hint: #ff5a361f;
+  --loader-scrim: rgba(251, 247, 239, 0.62);
+  --loader-brush: #3b2f45;
   --error-bg: #ffd6cf;
   --error-ink: #1b1726;
   --bg-1: #fff1d6;
@@ -51,6 +53,8 @@
     --accent-hover: #ff9370;
     --accent-ink: #17131f;
     --drop-hint: #ff7a5026;
+    --loader-scrim: rgba(13, 10, 20, 0.66);
+    --loader-brush: #8a7896;
     --bg-1: #120d24;
     --bg-2: #2b1850;
     --bg-3: #6a2c8c;
@@ -69,6 +73,8 @@
   --accent-hover: #ff9370;
   --accent-ink: #17131f;
   --drop-hint: #ff7a5026;
+  --loader-scrim: rgba(13, 10, 20, 0.66);
+  --loader-brush: #8a7896;
   --bg-1: #120d24;
   --bg-2: #2b1850;
   --bg-3: #6a2c8c;
@@ -544,6 +550,22 @@ input[type="range"].fx::-moz-range-thumb { width: 6px; height: 14px; background:
 .zoombar #zoom-level { min-width: 62px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .panes:has(.preview-empty:not([hidden])) .zoombar { display: none; }
 
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--loader-scrim);
+  pointer-events: none;
+}
+.loader[hidden] { display: none; }
+.loader canvas { display: block; }
+.loader-text { margin: 0; display: flex; font-family: var(--font-display); font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.loader-dots { display: inline-block; width: 3ch; }
 .preview-empty {
   position: absolute;
   inset: 0;

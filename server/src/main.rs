@@ -41,6 +41,8 @@ static ASSETS: &[Asset] = &[
     asset!("/palettes.js", "palettes.js", "text/javascript; charset=utf-8"),
     asset!("/background.js", "background.js", "text/javascript; charset=utf-8"),
     asset!("/worker.js", "worker.js", "text/javascript; charset=utf-8"),
+    asset!("/loader.js", "loader.js", "text/javascript; charset=utf-8"),
+    asset!("/loader-scene.js", "loader-scene.js", "text/javascript; charset=utf-8"),
     asset!("/workers.js", "workers.js", "text/javascript; charset=utf-8"),
     asset!("/paletta_core.wasm", "paletta_core.wasm", "application/wasm"),
     asset!("/fonts/silkscreen-latin.woff2", "fonts/silkscreen-latin.woff2", "font/woff2"),

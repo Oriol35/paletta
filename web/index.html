@@ -77,10 +77,9 @@
         </div>
         <div class="viewport right" id="viewport-right">
           <div class="vp-tag">
-            <button class="tag-opt" type="button" id="opt-original" aria-pressed="false" hidden>Original</button>
-            <button class="tag-opt" type="button" id="opt-processed" aria-pressed="true"><span id="processed-label">Processed</span></button>
+            <button class="tag-opt" type="button" id="opt-original" aria-pressed="false" title="Show the original (Space)" hidden>Original</button>
+            <button class="tag-opt" type="button" id="opt-processed" aria-pressed="true" title="Show the result (Space)"><span id="processed-label">Processed</span></button>
             <span class="mini-strip" id="processed-strip"></span>
-            <kbd class="space-hint" id="space-hint" hidden title="Press Space to flip between original and result">Space</kbd>
             <span class="muted timing" id="timing"></span>
           </div>
           <div class="vp-stage" id="stage-right" tabindex="0" aria-label="Processed image. Scroll to zoom, drag to pan, double-click to toggle fit and 100%."><canvas id="canvas-processed"></canvas></div>

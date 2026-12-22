@@ -487,14 +487,6 @@ input[type="range"].fx::-moz-range-thumb { width: 6px; height: 14px; background:
 .panes[data-mode="single"] .tag-opt { cursor: pointer; border-color: var(--line); }
 .panes[data-mode="single"] .tag-opt:hover:not([aria-pressed="true"]) { background: var(--surface-muted); }
 .panes[data-mode="single"] .tag-opt[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.space-hint {
-  font: 700 10px/1 var(--font-ui);
-  padding: 3px 5px;
-  border: 2px solid var(--line);
-  border-bottom-width: 3px;
-  color: var(--ink-muted);
-}
-.space-hint[hidden] { display: none; }
 .mini-strip { display: flex; height: 10px; border: 1px solid var(--line); }
 .mini-strip i { width: 10px; }
 .mini-strip:empty { display: none; }

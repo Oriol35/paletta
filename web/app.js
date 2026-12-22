@@ -783,7 +783,6 @@ function applyViewUI() {
   $("view-side").setAttribute("aria-checked", String(!single));
   $("view-single").setAttribute("aria-checked", String(single));
   $("opt-original").hidden = !single;
-  $("space-hint").hidden = !single;
   $("opt-original").setAttribute("aria-pressed", String(single && S.showOriginal));
   $("opt-processed").setAttribute("aria-pressed", String(!single || !S.showOriginal));
   stageRight.setAttribute("aria-label", single ? "Image. Press Space to flip between original and result. Scroll to zoom, drag to pan." : "Processed image. Scroll to zoom, drag to pan, double-click to toggle fit and 100%.");

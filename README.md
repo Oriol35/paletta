@@ -58,6 +58,11 @@ WebView2 runtime that ships with Windows 10/11.
 
 `cargo test -p paletta-core`
 
+### Loader video
+
+`node design/export-loader.mjs dark` (or `light`) writes `design/loader-dark.webm`: one exact loop of the
+painting loader with a transparent background. Needs `ffmpeg`.
+
 ## Using it
 
 Saved palettes are one file shared by the desktop app and the server:

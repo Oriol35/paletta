@@ -883,8 +883,7 @@ async function exportAll() {
     if (await done.finish()) toast(`Exported ${plural(jobs.length, "image")} from ${folders.size === 1 ? "1 batch" : `${folders.size} batches`}`);
   } catch (e) {
     await sink?.abort();
-    if (run.cancelled || e instanceof Cancelled) toast("Export cancelled");
-    else toastError(`Export failed: ${e.message ?? e}. Try fewer or smaller images.`);
+    if (!run.cancelled && !(e instanceof Cancelled)) toastError(`Export failed: ${e.message ?? e}. Try fewer or smaller images.`);
   } finally {
     run.core.terminate();
     exportRun = null;
@@ -1196,7 +1195,7 @@ function startPaletteEdit(pid, { isNew = false, draft = null } = {}) {
       S.lastPalette = p.id;
       editing = null;
       render();
-      persistPalettes(`Saved ${name}`);
+      persistPalettes();
     },
     onDuplicate: (name, colors) => {
       p.name = snap.name;
@@ -1209,7 +1208,7 @@ function startPaletteEdit(pid, { isNew = false, draft = null } = {}) {
       S.lastPalette = copy.id;
       editing = null;
       render();
-      persistPalettes(`Saved ${copy.name}`);
+      persistPalettes();
     },
     onCancel: (d, dirty) => {
       if (isNew) {
@@ -1254,11 +1253,10 @@ function deletePalette(id) {
   });
 }
 
-async function persistPalettes(okMessage) {
+async function persistPalettes() {
   const toSave = S.palettes.filter((p) => !p.draft && (p.custom || p.edited));
   try {
     await storeSaved(toSave);
-    if (okMessage) toast(okMessage);
   } catch (e) {
     toastError(`Couldn't save palettes to disk (${e.message}). They'll last until you close Paletta.`);
   }
@@ -1393,8 +1391,7 @@ function onKey(e) {
       break;
     case "a":
       if (S.libSel.size && batch()) {
-        const n = addToBatch(S.sel, S.library.filter((id) => S.libSel.has(id)));
-        toast(n ? `Added ${plural(n, "image")} to ${batch().name}` : `Already in ${batch().name}`);
+        addToBatch(S.sel, S.library.filter((id) => S.libSel.has(id)));
       }
       break;
     case "Delete":

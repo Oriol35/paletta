@@ -608,9 +608,6 @@ function renderChrome() {
   if (!S.exporting) exp.querySelector(".export-label").textContent = "Export all .zip";
   exp.title = S.exporting ? "Cancel the export" : anyItems ? "Process every batch at full resolution and save a .zip" : "Add images to a batch first";
   $("download-one").disabled = !img || img.loading;
-  $("dither-off").disabled = $("dither-on").disabled = !b;
-  $("dither-on").setAttribute("aria-checked", String(!!b && isDithering(b)));
-  $("dither-off").setAttribute("aria-checked", String(!!b && !isDithering(b)));
   syncAdvanced();
   $("preview-batch").textContent = b ? b.name : "No batch";
   $("preview-meta").textContent = img
@@ -1422,8 +1419,6 @@ async function boot() {
   $("new-batch").addEventListener("click", newBatch);
   $("export-all").addEventListener("click", exportAll);
   $("download-one").addEventListener("click", downloadOne);
-  $("dither-on").addEventListener("click", () => setDither(true));
-  $("dither-off").addEventListener("click", () => setDither(false));
   buildAdvanced();
   $("adv-toggle").addEventListener("click", () => setAdvancedOpen($("adv-body").hidden));
   $("adv-reset").addEventListener("click", resetAdvanced);

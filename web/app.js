@@ -1350,7 +1350,7 @@ function onKey(e) {
       break;
     case " ":
       // Single view: flip between original and result, keeping zoom and pan.
-      if (S.viewMode !== "single" || !currentImage() || inLibrary || t.closest(".batch-list, #add-images, #dropzone")) return;
+      if (S.viewMode !== "single" || !currentImage() || inLibrary || t.closest(".batch-list, #dropzone")) return;
       e.preventDefault();
       swallowSpaceUp = true; // a focused button would otherwise "click" on key release
       toggleCompare();
@@ -1408,14 +1408,12 @@ async function boot() {
   const fileInput = $("file-input");
   // The pickers are <label for="file-input">, so mouse clicks open the native dialog without
   // a scripted click (some browsers/webviews block those). Keyboard needs a small assist.
-  for (const el of [$("add-images"), $("dropzone")]) {
-    el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        fileInput.click();
-      }
-    });
-  }
+  $("dropzone").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
   fileInput.addEventListener("change", () => {
     importFiles([...fileInput.files]);
     fileInput.value = "";

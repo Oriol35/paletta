@@ -806,6 +806,6 @@ input[type="range"].hsl::-moz-range-thumb {
   .carousel-strip { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
   .car-item { width: 96px; flex: none; }
   .carousel-arrow { display: none; }
-  .actions .btn:not(.icon) span, #add-images { font-size: 0; gap: 0; }
+  .actions .btn:not(.icon) span { font-size: 0; gap: 0; }
   .actions .btn:not(.icon) svg { margin: 0; }
 }

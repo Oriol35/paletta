@@ -9,6 +9,7 @@
 //! palette; mapping an image is then one table lookup per pixel.
 
 use std::cell::RefCell;
+use std::io::Write;
 
 const LEVELS: usize = 64;
 const LUT_SIZE: usize = LEVELS * LEVELS * LEVELS;
@@ -32,23 +33,16 @@ struct Palette {
     spread: f32,
 }
 
-struct Zip {
-    out: Vec<u8>,
-    central: Vec<u8>,
-    count: u16,
-    dos_time: u16,
-    dos_date: u16,
-}
-
 thread_local! {
     static PALETTE: RefCell<Option<Palette>> = const { RefCell::new(None) };
-    static ZIP: RefCell<Option<Zip>> = const { RefCell::new(None) };
+    static ZIP: RefCell<Option<ZipWriter<Vec<u8>>>> = const { RefCell::new(None) };
+    static ZIP_DONE: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
 }
 
 // ---------------------------------------------------------------- memory ---
 
 /// Allocates `len` bytes inside wasm memory and returns the pointer.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub extern "C" fn alloc(len: usize) -> *mut u8 {
     let mut buf = Vec::<u8>::with_capacity(len.max(1));
     let ptr = buf.as_mut_ptr();
@@ -60,7 +54,7 @@ pub extern "C" fn alloc(len: usize) -> *mut u8 {
 ///
 /// # Safety
 /// `ptr`/`len` must come from a single `alloc(len)` call.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn dealloc(ptr: *mut u8, len: usize) {
     unsafe { drop(Vec::from_raw_parts(ptr, 0, len.max(1))) };
 }
@@ -179,7 +173,7 @@ fn build_palette_weighted(colors: Vec<[u8; 3]>, lw: f32) -> Palette {
 ///
 /// # Safety
 /// `ptr` must point to `n * 3` readable bytes.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn set_palette(ptr: *const u8, n: usize) -> u32 {
     unsafe { set_palette_ex(ptr, n, 1000) }
 }
@@ -189,7 +183,7 @@ pub unsafe extern "C" fn set_palette(ptr: *const u8, n: usize) -> u32 {
 ///
 /// # Safety
 /// `ptr` must point to `n * 3` readable bytes.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn set_palette_ex(ptr: *const u8, n: usize, lightness_milli: u32) -> u32 {
     if n == 0 || n > 256 {
         return 1;
@@ -537,7 +531,7 @@ fn with_palette_pixels(ptr: *mut u8, width: u32, height: u32, p: Params) -> u32 
 ///
 /// # Safety
 /// `ptr` must point to `width * height * 4` writable bytes.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn quantize(ptr: *mut u8, width: u32, height: u32, dither: u32) -> u32 {
     let method = if dither != 0 { METHOD_ORDERED } else { METHOD_NONE };
     with_palette_pixels(ptr, width, height, Params { method, strength: 100, smooth: 0, contrast: 100, auto_levels: false })
@@ -550,7 +544,7 @@ pub unsafe extern "C" fn quantize(ptr: *mut u8, width: u32, height: u32, dither:
 ///
 /// # Safety
 /// `ptr` must point to `width * height * 4` writable bytes.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn process(
     ptr: *mut u8,
     width: u32,
@@ -574,7 +568,7 @@ pub unsafe extern "C" fn process(
 ///
 /// # Safety
 /// `ptr` must point to `width * height * 4` readable bytes, `out` to `k * 3` writable bytes.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn extract_palette(ptr: *const u8, width: u32, height: u32, k: u32, out: *mut u8) -> u32 {
     let px = unsafe { std::slice::from_raw_parts(ptr, width as usize * height as usize * 4) };
     let colors = kmeans_palette(px, k.clamp(2, 16) as usize);
@@ -710,67 +704,90 @@ fn put32(v: &mut Vec<u8>, x: u32) {
     v.extend_from_slice(&x.to_le_bytes());
 }
 
-/// Starts a new in-memory zip archive (stored, no compression: PNGs are
-/// already compressed). `dos_time`/`dos_date` stamp every entry.
-#[unsafe(no_mangle)]
-pub extern "C" fn zip_begin(dos_time: u32, dos_date: u32) {
-    ZIP.with(|z| {
-        *z.borrow_mut() = Some(Zip {
-            out: Vec::new(),
-            central: Vec::new(),
-            count: 0,
-            dos_time: dos_time as u16,
-            dos_date: dos_date as u16,
-        })
-    });
+/// Why a zip entry could not be added.
+#[derive(Debug)]
+pub enum ZipError {
+    /// Over 65535 entries or 4 GiB (zip32 limits).
+    TooLarge,
+    Io(std::io::Error),
 }
 
-/// Adds a file. `name` must be UTF-8. Returns 0 on success, 1 if no archive
-/// is open, 2 if the archive would exceed zip32 limits.
-///
-/// # Safety
-/// Both pointer/length pairs must describe readable memory.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn zip_add(name_ptr: *const u8, name_len: usize, data_ptr: *const u8, data_len: usize) -> u32 {
-    let name = unsafe { std::slice::from_raw_parts(name_ptr, name_len) };
-    let data = unsafe { std::slice::from_raw_parts(data_ptr, data_len) };
-    ZIP.with(|z| {
-        let mut guard = z.borrow_mut();
-        let Some(zip) = guard.as_mut() else { return 1 };
-        if zip.count == u16::MAX
-            || name.len() > u16::MAX as usize
-            || zip.out.len() + data.len() + name.len() + 64 > u32::MAX as usize
-        {
-            return 2;
+impl std::fmt::Display for ZipError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ZipError::TooLarge => f.write_str("the archive would exceed 4 GiB or 65535 files"),
+            ZipError::Io(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl From<std::io::Error> for ZipError {
+    fn from(e: std::io::Error) -> Self {
+        ZipError::Io(e)
+    }
+}
+
+/// Streaming zip writer: stored entries (no compression, PNGs are already
+/// compressed), UTF-8 names, zip32. Each entry is written to `out` as soon as
+/// it is added; only the central directory (~50 bytes per file) stays in memory.
+/// The WebAssembly exports use it on a `Vec`, the desktop app on a file.
+pub struct ZipWriter<W: Write> {
+    out: W,
+    written: u64,
+    central: Vec<u8>,
+    count: u16,
+    dos_time: u16,
+    dos_date: u16,
+}
+
+impl<W: Write> ZipWriter<W> {
+    /// `dos_time`/`dos_date` stamp every entry.
+    pub fn new(out: W, dos_time: u16, dos_date: u16) -> Self {
+        ZipWriter { out, written: 0, central: Vec::new(), count: 0, dos_time, dos_date }
+    }
+
+    /// Bytes written to `out` so far.
+    pub fn written(&self) -> u64 {
+        self.written
+    }
+
+    pub fn add(&mut self, name: &[u8], data: &[u8]) -> Result<(), ZipError> {
+        let (n, d) = (name.len() as u64, data.len() as u64);
+        // This entry, its central record and the end record must all stay below 4 GiB.
+        let end = self.written + 30 + n + d + self.central.len() as u64 + 46 + n + 22;
+        if self.count == u16::MAX || name.len() > u16::MAX as usize || end > u32::MAX as u64 {
+            return Err(ZipError::TooLarge);
         }
         let crc = crc32(data);
-        let offset = zip.out.len() as u32;
+        let offset = self.written as u32;
         let size = data.len() as u32;
         const UTF8_FLAG: u16 = 1 << 11;
 
-        let o = &mut zip.out;
-        put32(o, 0x0403_4B50);
-        put16(o, 20);
-        put16(o, UTF8_FLAG);
-        put16(o, 0);
-        put16(o, zip.dos_time);
-        put16(o, zip.dos_date);
-        put32(o, crc);
-        put32(o, size);
-        put32(o, size);
-        put16(o, name.len() as u16);
-        put16(o, 0);
-        o.extend_from_slice(name);
-        o.extend_from_slice(data);
+        let mut h = Vec::with_capacity(30 + name.len());
+        put32(&mut h, 0x0403_4B50);
+        put16(&mut h, 20);
+        put16(&mut h, UTF8_FLAG);
+        put16(&mut h, 0);
+        put16(&mut h, self.dos_time);
+        put16(&mut h, self.dos_date);
+        put32(&mut h, crc);
+        put32(&mut h, size);
+        put32(&mut h, size);
+        put16(&mut h, name.len() as u16);
+        put16(&mut h, 0);
+        h.extend_from_slice(name);
+        self.out.write_all(&h)?;
+        self.out.write_all(data)?;
+        self.written += h.len() as u64 + d;
 
-        let c = &mut zip.central;
+        let c = &mut self.central;
         put32(c, 0x0201_4B50);
         put16(c, 20);
         put16(c, 20);
         put16(c, UTF8_FLAG);
         put16(c, 0);
-        put16(c, zip.dos_time);
-        put16(c, zip.dos_date);
+        put16(c, self.dos_time);
+        put16(c, self.dos_date);
         put32(c, crc);
         put32(c, size);
         put32(c, size);
@@ -783,44 +800,75 @@ pub unsafe extern "C" fn zip_add(name_ptr: *const u8, name_len: usize, data_ptr:
         put32(c, offset);
         c.extend_from_slice(name);
 
-        zip.count += 1;
-        0
+        self.count += 1;
+        Ok(())
+    }
+
+    /// Writes the central directory and returns the flushed writer.
+    pub fn finish(mut self) -> std::io::Result<W> {
+        let mut e = Vec::with_capacity(22);
+        put32(&mut e, 0x0605_4B50);
+        put16(&mut e, 0);
+        put16(&mut e, 0);
+        put16(&mut e, self.count);
+        put16(&mut e, self.count);
+        put32(&mut e, self.central.len() as u32);
+        put32(&mut e, self.written as u32);
+        put16(&mut e, 0);
+        self.out.write_all(&self.central)?;
+        self.out.write_all(&e)?;
+        self.out.flush()?;
+        Ok(self.out)
+    }
+}
+
+/// Starts a new in-memory zip archive. `dos_time`/`dos_date` stamp every entry.
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
+pub extern "C" fn zip_begin(dos_time: u32, dos_date: u32) {
+    zip_free();
+    ZIP.with(|z| *z.borrow_mut() = Some(ZipWriter::new(Vec::new(), dos_time as u16, dos_date as u16)));
+}
+
+/// Adds a file. `name` must be UTF-8. Returns 0 on success, 1 if no archive
+/// is open, 2 if the archive would exceed zip32 limits.
+///
+/// # Safety
+/// Both pointer/length pairs must describe readable memory.
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
+pub unsafe extern "C" fn zip_add(name_ptr: *const u8, name_len: usize, data_ptr: *const u8, data_len: usize) -> u32 {
+    let name = unsafe { std::slice::from_raw_parts(name_ptr, name_len) };
+    let data = unsafe { std::slice::from_raw_parts(data_ptr, data_len) };
+    ZIP.with(|z| match z.borrow_mut().as_mut() {
+        None => 1,
+        Some(zip) => match zip.add(name, data) {
+            Ok(()) => 0,
+            Err(_) => 2,
+        },
     })
 }
 
 /// Finalises the archive. Returns a pointer to the bytes (valid until the
 /// next `zip_begin` or `zip_free`); read the length with [`zip_len`].
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub extern "C" fn zip_finish() -> *const u8 {
-    ZIP.with(|z| {
-        let mut guard = z.borrow_mut();
-        let Some(zip) = guard.as_mut() else { return std::ptr::null() };
-        let cd_offset = zip.out.len() as u32;
-        let cd_size = zip.central.len() as u32;
-        let central = std::mem::take(&mut zip.central);
-        let o = &mut zip.out;
-        o.extend_from_slice(&central);
-        put32(o, 0x0605_4B50);
-        put16(o, 0);
-        put16(o, 0);
-        put16(o, zip.count);
-        put16(o, zip.count);
-        put32(o, cd_size);
-        put32(o, cd_offset);
-        put16(o, 0);
-        o.as_ptr()
+    let Some(zip) = ZIP.with(|z| z.borrow_mut().take()) else { return std::ptr::null() };
+    let bytes = zip.finish().expect("writing to a Vec cannot fail");
+    ZIP_DONE.with(|d| {
+        *d.borrow_mut() = bytes;
+        d.borrow().as_ptr()
     })
 }
 
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub extern "C" fn zip_len() -> usize {
-    ZIP.with(|z| z.borrow().as_ref().map_or(0, |zip| zip.out.len()))
+    ZIP_DONE.with(|d| d.borrow().len())
 }
 
 /// Drops the archive and releases its memory.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub extern "C" fn zip_free() {
     ZIP.with(|z| *z.borrow_mut() = None);
+    ZIP_DONE.with(|d| *d.borrow_mut() = Vec::new());
 }
 
 #[cfg(test)]
@@ -1093,5 +1141,25 @@ mod tests {
         assert_eq!(&eocd[0..4], &[0x50, 0x4B, 0x05, 0x06]);
         assert_eq!(u16::from_le_bytes([eocd[10], eocd[11]]), 1);
         zip_free();
+    }
+
+    #[test]
+    fn zip_writer_streams_same_bytes() {
+        zip_begin(0, 0x21);
+        for (n, d) in [(&b"a/one.png"[..], &b"first"[..]), (b"b/two.png", b"second entry")] {
+            assert_eq!(unsafe { zip_add(n.as_ptr(), n.len(), d.as_ptr(), d.len()) }, 0);
+        }
+        let ptr = zip_finish();
+        let via_exports = unsafe { std::slice::from_raw_parts(ptr, zip_len()) }.to_vec();
+        zip_free();
+
+        let mut w = ZipWriter::new(Vec::new(), 0, 0x21);
+        w.add(b"a/one.png", b"first").unwrap();
+        w.add(b"b/two.png", b"second entry").unwrap();
+        let streamed = w.finish().unwrap();
+        assert_eq!(streamed, via_exports);
+        let eocd = &streamed[streamed.len() - 22..];
+        let cd_offset = u32::from_le_bytes(eocd[16..20].try_into().unwrap()) as usize;
+        assert_eq!(&streamed[cd_offset..cd_offset + 4], &[0x50, 0x4B, 0x01, 0x02]);
     }
 }

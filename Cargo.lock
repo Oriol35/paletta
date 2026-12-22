@@ -1977,6 +1977,7 @@ version = "0.1.0"
 name = "paletta-desktop"
 version = "0.1.0"
 dependencies = [
+ "paletta-core",
  "serde_json",
  "tauri",
  "tauri-build",

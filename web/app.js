@@ -1,4 +1,4 @@
-import { initCore, setPalette, process, extractPalette, zipBegin, zipAdd, zipFinish } from "./core.js";
+import { initCore, setPalette, process, extractPalette, zipBegin, zipAdd, zipFinish, zipFree, dosStamp } from "./core.js";
 import { BUILTIN, loadSaved, storeSaved } from "./palettes.js";
 import { initBackground } from "./background.js";
 import { h, icon, hydrateIcon, $, cssZoom } from "./ui.js";
@@ -777,6 +777,31 @@ function syncZoomUI() {
 
 // ---------------------------------------------------------------- export --
 
+/**
+ * Where "Export all" writes the zip. In the desktop app each PNG goes straight to
+ * the file (Rust writes it as it arrives), so memory stays at about one image.
+ * In the browser the zip is built in memory and downloaded at the end.
+ * Resolves null if the user cancelled the save dialog.
+ */
+async function openZipSink(name) {
+  const tauri = globalThis.__TAURI__?.core;
+  if (tauri) {
+    const { time, day } = dosStamp();
+    if (!(await tauri.invoke("export_begin", { name, dosTime: time, dosDate: day }))) return null;
+    return {
+      add: (file, bytes) => tauri.invoke("export_add", bytes, { headers: { "x-file-name": encodeURIComponent(file) } }),
+      finish: () => tauri.invoke("export_finish").then(() => true),
+      abort: () => tauri.invoke("export_abort").catch(() => {}),
+    };
+  }
+  zipBegin();
+  return {
+    add: async (file, bytes) => zipAdd(file, bytes),
+    finish: () => download(new Blob([zipFinish()], { type: "application/zip" }), name),
+    abort: async () => zipFree(),
+  };
+}
+
 async function exportAll() {
   const jobs = S.batches.flatMap((b) => b.items.map((id) => [b, S.images.get(id)])).filter(([, img]) => img && !img.loading);
   if (!jobs.length || S.exporting) return;
@@ -792,8 +817,12 @@ async function exportAll() {
     set.add((n + ext).toLowerCase());
     return n + ext;
   };
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
+  let sink = null;
   try {
-    zipBegin();
+    sink = await openZipSink(`paletta-${stamp}.zip`);
+    if (!sink) return;
     for (let i = 0; i < jobs.length; i++) {
       const [b, img] = jobs[i];
       label.textContent = `Exporting ${i + 1}/${jobs.length}`;
@@ -801,15 +830,15 @@ async function exportAll() {
       const folder = folders.get(b.id);
       const blob = await processFull(img, b);
       const file = unique(usedNames, `${folder}/${safeName(baseName(img.name)) || "image"}`, ".png");
-      zipAdd(file, new Uint8Array(await blob.arrayBuffer()));
+      await sink.add(file, new Uint8Array(await blob.arrayBuffer()));
       await nextFrame();
     }
-    const d = new Date();
-    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
-    const saved = await download(new Blob([zipFinish()], { type: "application/zip" }), `paletta-${stamp}.zip`);
-    if (saved) toast(`Exported ${plural(jobs.length, "image")} from ${folders.size === 1 ? "1 batch" : `${folders.size} batches`}`);
+    const done = sink;
+    sink = null;
+    if (await done.finish()) toast(`Exported ${plural(jobs.length, "image")} from ${folders.size === 1 ? "1 batch" : `${folders.size} batches`}`);
   } catch (e) {
-    toast(`Export failed: ${e.message}. Try fewer or smaller images.`);
+    await sink?.abort();
+    toast(`Export failed: ${e.message ?? e}. Try fewer or smaller images.`);
   } finally {
     S.exporting = false;
     renderChrome();

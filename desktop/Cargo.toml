@@ -8,6 +8,7 @@ description = "Paletta desktop app (Tauri shell around the web app)"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+paletta-core = { path = "../core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde_json = "1"

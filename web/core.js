@@ -91,10 +91,20 @@ export function extractPalette(img, k) {
 
 const enc = new TextEncoder();
 
-export function zipBegin(date = new Date()) {
+/** MS-DOS time and date fields, as zip entries store them. */
+export function dosStamp(date = new Date()) {
   const time = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
   const day = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  return { time, day };
+}
+
+export function zipBegin(date = new Date()) {
+  const { time, day } = dosStamp(date);
   ex.zip_begin(time, day);
+}
+
+export function zipFree() {
+  ex.zip_free();
 }
 
 export function zipAdd(name, bytes) {

@@ -40,6 +40,8 @@ static ASSETS: &[Asset] = &[
     asset!("/editor.js", "editor.js", "text/javascript; charset=utf-8"),
     asset!("/palettes.js", "palettes.js", "text/javascript; charset=utf-8"),
     asset!("/background.js", "background.js", "text/javascript; charset=utf-8"),
+    asset!("/worker.js", "worker.js", "text/javascript; charset=utf-8"),
+    asset!("/workers.js", "workers.js", "text/javascript; charset=utf-8"),
     asset!("/paletta_core.wasm", "paletta_core.wasm", "application/wasm"),
     asset!("/fonts/silkscreen-latin.woff2", "fonts/silkscreen-latin.woff2", "font/woff2"),
     asset!("/fonts/jetbrains-mono-latin.woff2", "fonts/jetbrains-mono-latin.woff2", "font/woff2"),
@@ -98,7 +100,7 @@ fn is_loopback(host: &str) -> bool {
     matches!(host, "127.0.0.1" | "localhost" | "::1" | "[::1]")
 }
 
-/// Loopback, including IPv4 loopback mapped into IPv6 (::ffff:127.0.0.1).
+/// Includes IPv4-mapped loopback (::ffff:127.0.0.1).
 fn is_loopback_ip(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(v4) => v4.is_loopback(),
@@ -116,8 +118,6 @@ fn palettes_path() -> PathBuf {
 }
 
 fn handle(stream: TcpStream) -> std::io::Result<()> {
-    // The Host and Origin headers are chosen by the client, so on a non-loopback bind
-    // (--host 0.0.0.0) another machine could send "Host: localhost". Check the real peer too.
     let local_peer = stream.peer_addr().is_ok_and(|a| is_loopback_ip(a.ip()));
     stream.set_read_timeout(Some(Duration::from_secs(10)))?;
     let mut reader = BufReader::new(stream.try_clone()?);

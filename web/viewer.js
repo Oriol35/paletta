@@ -4,16 +4,18 @@
 // Units: x/y/scale are in CSS pixels of the stage (scale = CSS px per image px). Device pixels
 // per image pixel is scale * devicePixelRatio * cssZoom().
 
+
 import { cssZoom } from "./ui.js";
 
 const MARGIN = 12; // breathing room around the image at "fit"
 const MAX_DEVICE_ZOOM = 48; // device pixels per image pixel
 
 export class Viewer {
-  /** @param {{ stages: HTMLElement[], canvases: HTMLCanvasElement[], onChange: () => void }} o */
-  constructor({ stages, canvases, onChange }) {
+  /** @param {{ stages: HTMLElement[], canvases: HTMLCanvasElement[], sources: HTMLCanvasElement[], onChange: () => void }} o */
+  constructor({ stages, canvases, sources, onChange }) {
     this.stages = stages; // [left, right]; the right one is always visible
-    this.canvases = canvases;
+    this.canvases = canvases; // on screen, one per source; each sits in a stage
+    this.sources = sources; // the pixels (any resolution: drawn over the image's full size)
     this.onChange = onChange;
     this.id = null;
     this.iw = 0;
@@ -71,10 +73,6 @@ export class Viewer {
     this.id = id;
     this.iw = w;
     this.ih = h;
-    for (const c of this.canvases) {
-      c.style.width = `${w}px`;
-      c.style.height = `${h}px`;
-    }
     this.fit();
   }
 
@@ -153,16 +151,36 @@ export class Viewer {
   }
 
   apply() {
-    // Snap the translation to device pixels so zoomed pixels stay crisp.
-    const k = this.k();
-    const tx = Math.round(this.x * k) / k;
-    const ty = Math.round(this.y * k) / k;
-    const t = `translate(${tx}px, ${ty}px) scale(${this.scale})`;
-    for (const c of this.canvases) c.style.transform = t;
+    this.draw();
     const { w, h } = this.stageSize();
     const pannable = this.iw * this.scale > w + 1 || this.ih * this.scale > h + 1;
     for (const s of this.stages) s.classList.toggle("pannable", pannable);
     this.queueNotify();
+  }
+
+  /** Call after a source's pixels change. */
+  draw() {
+    const k = this.k();
+    this.canvases.forEach((c, i) => {
+      const src = this.sources[i];
+      const stage = c.parentElement;
+      const sw = stage.clientWidth, sh = stage.clientHeight;
+      const cw = Math.max(1, Math.round(sw * k)), ch = Math.max(1, Math.round(sh * k));
+      if (c.width !== cw || c.height !== ch) {
+        c.width = cw;
+        c.height = ch;
+        c.style.width = `${sw}px`;
+        c.style.height = `${sh}px`;
+      }
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, cw, ch);
+      if (!this.iw || !src.width || !src.height) return;
+      const dx = Math.round(this.x * k), dy = Math.round(this.y * k);
+      const dw = Math.round(this.iw * this.scale * k), dh = Math.round(this.ih * this.scale * k);
+      ctx.imageSmoothingEnabled = dw < src.width;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, dx, dy, dw, dh);
+    });
   }
 
   queueNotify() {

@@ -93,7 +93,6 @@ body {
   width: 100%;
   height: 100%;
   z-index: -1;
-  image-rendering: pixelated;
 }
 h1, h2 { margin: 0; font-weight: 400; }
 button { font: inherit; color: inherit; }
@@ -175,6 +174,11 @@ label.btn, label.dropzone { user-select: none; }
 .btn.primary:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.primary:disabled { box-shadow: none; }
+.swap { display: inline-grid; }
+.swap > * { grid-area: 1 / 1; }
+.cancel-label { visibility: hidden; }
+#export-all[data-exporting]:is(:hover, :focus-visible) .export-label { visibility: hidden; }
+#export-all[data-exporting]:is(:hover, :focus-visible) .cancel-label { visibility: visible; }
 
 /* ------------------------------------------------------------ topbar --- */
 .topbar {
@@ -526,9 +530,6 @@ input[type="range"].fx::-moz-range-thumb { width: 6px; height: 14px; background:
   left: 0;
   top: 0;
   max-width: none;
-  transform-origin: 0 0;
-  image-rendering: pixelated;
-  will-change: transform;
 }
 .panes[data-mode="single"][data-show="original"] #canvas-processed,
 .panes[data-mode="single"][data-show="processed"] #canvas-original { visibility: hidden; }

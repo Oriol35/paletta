@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Builds Paletta. The WebAssembly core is always built first (both apps embed web/).
-#
-#   ./build.sh            local server binary    -> target/release/paletta
-#   ./build.sh desktop    desktop app (Tauri)    -> target/release/paletta-desktop
-#   ./build.sh appimage   portable Linux app     -> target/release/bundle/appimage/Paletta_*.AppImage
-#   ./build.sh windows    portable Windows app   -> target/windows/Paletta/ (cross-compiled)
 set -euo pipefail
 cd "$(dirname "$0")"
 what="${1:-server}"
@@ -20,6 +14,11 @@ fi
 
 cargo build -p paletta-core --release --target wasm32-unknown-unknown
 cp target/wasm32-unknown-unknown/release/paletta_core.wasm web/paletta_core.wasm
+
+# linuxdeploy crashes on the Windows entries (/mnt/...) that WSL adds to PATH.
+path_without_windows() {
+  printf %s "$PATH" | tr : '\n' | grep -v '^/mnt/' | paste -sd:
+}
 
 need_tauri() {
   if ! cargo tauri --version >/dev/null 2>&1; then
@@ -43,16 +42,12 @@ case "$what" in
     ;;
   appimage)
     need_tauri
-    # On WSL the Windows PATH entries (/mnt/c/...) make linuxdeploy crash; drop them.
-    linux_path=$(printf %s "$PATH" | tr : '\n' | grep -v '^/mnt/' | paste -sd:)
-    (cd desktop && PATH="$linux_path" cargo tauri build)
+    (cd desktop && PATH="$(path_without_windows)" cargo tauri build)
     img=$(ls -t target/release/bundle/appimage/*.AppImage | head -1)
     echo
     echo "Built $img ($(du -h "$img" | cut -f1))"
     ;;
   windows)
-    # Cross-compiles with MinGW. The GNU target loads WebView2Loader.dll at runtime,
-    # so ship it next to the exe (a native MSVC build on Windows links it in instead).
     need_tauri
     command -v x86_64-w64-mingw32-gcc >/dev/null || { echo "Install MinGW: sudo pacman -S --needed mingw-w64-gcc" >&2; exit 1; }
     rustup target list --installed | grep -qx x86_64-pc-windows-gnu || rustup target add x86_64-pc-windows-gnu

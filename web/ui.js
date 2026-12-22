@@ -49,4 +49,6 @@ export function h(tag, props = {}, ...kids) {
 export const $ = (id) => document.getElementById(id);
 
 /** CSS `zoom` on <html> (used to scale the UI on 1440p/4K screens). */
+export const RESIZE_SETTLE_MS = 150;
+
 export const cssZoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;

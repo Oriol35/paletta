@@ -3,13 +3,29 @@
 //   dark  - starry sky: twinkling stars, a rare shooting star and two aurora curtains
 //   light - the dithered sunset gradient, slowly rotating and swirling around the screen centre
 //
-// The shader renders into a tiny canvas (one texel per "art pixel") that CSS scales up with
-// image-rendering: pixelated, so it is cheap and every pixel is a crisp square. Everything is
+// The shader renders one texel per "art pixel" into a texture, and a second pass copies it
+// nearest-neighbour onto a canvas that matches the screen pixel for pixel. Everything is
 // quantised to a handful of colours with an 8x8 Bayer matrix. Frames are capped at ~20 fps
 // (slow motion reads better in pixel art and keeps the GPU idle); with
 // prefers-reduced-motion a single still frame is drawn instead.
 
+import { RESIZE_SETTLE_MS } from "./ui.js";
+
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+
+const BLIT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D u_tex;
+uniform vec2 u_cells;
+uniform float u_dev;
+void main(){
+  vec2 cell=floor(gl_FragCoord.xy/u_dev);
+  gl_FragColor=texture2D(u_tex,(cell+.5)/u_cells);
+}`;
 
 const FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -147,22 +163,35 @@ export function initBackground(canvas, isDark) {
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn("background shader:", gl.getShaderInfoLog(s));
     return s;
   };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return () => {};
-  gl.useProgram(prog);
+  const program = (frag) => {
+    const p = gl.createProgram();
+    gl.attachShader(p, shader(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, frag));
+    gl.bindAttribLocation(p, 0, "p");
+    gl.linkProgram(p);
+    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+  };
+  const prog = program(FRAG);
+  const blit = program(BLIT);
+  if (!prog || !blit) return () => {};
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, "p");
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = Object.fromEntries(["u_res", "u_time", "u_dark", "u_c1", "u_c2", "u_c3", "u_c4"].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const B = Object.fromEntries(["u_tex", "u_cells", "u_dev"].map((n) => [n, gl.getUniformLocation(blit, n)]));
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fbo = gl.createFramebuffer();
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const t0 = performance.now();
-  let cols = 1, rows = 1, raf = 0, last = 0;
+  let cols = 1, rows = 1, dev = 1, raf = 0, last = 0;
 
   const cssColor = (name) => {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -174,24 +203,40 @@ export function initBackground(canvas, isDark) {
   function size() {
     const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
     const dpr = devicePixelRatio || 1;
-    const dev = Math.max(2, Math.round(CELL * z * dpr));
+    dev = Math.max(2, Math.round(CELL * z * dpr));
     cols = Math.ceil((innerWidth * dpr) / dev);
     rows = Math.ceil((innerHeight * dpr) / dev);
-    canvas.width = cols;
-    canvas.height = rows;
+    canvas.width = cols * dev;
+    canvas.height = rows * dev;
     canvas.style.width = `${(cols * dev) / (dpr * z)}px`;
     canvas.style.height = `${(rows * dev) / (dpr * z)}px`;
-    gl.viewport(0, 0, cols, rows);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
   function setPalette() {
+    gl.useProgram(prog);
     ["u_c1", "u_c2", "u_c3", "u_c4"].forEach((n, i) => gl.uniform3fv(U[n], cssColor(`--bg-${i + 1}`)));
     gl.uniform1f(U.u_dark, isDark() ? 1 : 0);
   }
 
   function draw(seconds) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, cols, rows);
+    gl.useProgram(prog);
     gl.uniform2f(U.u_res, cols, rows);
     gl.uniform1f(U.u_time, seconds);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, cols * dev, rows * dev);
+    gl.useProgram(blit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(B.u_tex, 0);
+    gl.uniform2f(B.u_cells, cols, rows);
+    gl.uniform1f(B.u_dev, dev);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -209,15 +254,16 @@ export function initBackground(canvas, isDark) {
     else raf = requestAnimationFrame(frame);
   }
 
-  let resizeQueued = false;
+  let resizeTimer = 0;
   addEventListener("resize", () => {
-    if (resizeQueued) return;
-    resizeQueued = true;
-    requestAnimationFrame(() => {
-      resizeQueued = false;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
       size();
       draw((performance.now() - t0) / 1000);
-    });
+      start();
+    }, RESIZE_SETTLE_MS);
   });
   reduced.addEventListener("change", start);
 

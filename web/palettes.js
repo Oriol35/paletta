@@ -103,7 +103,6 @@ function valid(p) {
   );
 }
 
-// In the desktop app (Tauri) palettes go through IPC; in the browser, through the local server.
 const tauri = globalThis.__TAURI__?.core;
 
 export async function loadSaved() {

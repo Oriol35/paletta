@@ -1,7 +1,8 @@
-import { initCore, setPalette, process, extractPalette, zipBegin, zipAdd, zipFinish, zipFree, dosStamp } from "./core.js";
+import { initCore, extractPalette, zipBegin, zipAdd, zipFinish, zipFree, dosStamp } from "./core.js";
+import { CoreWorker, Cancelled } from "./workers.js";
 import { BUILTIN, loadSaved, storeSaved } from "./palettes.js";
 import { initBackground } from "./background.js";
-import { h, icon, hydrateIcon, $, cssZoom } from "./ui.js";
+import { h, icon, hydrateIcon, $, cssZoom, RESIZE_SETTLE_MS } from "./ui.js";
 import { Viewer } from "./viewer.js";
 import { openPaletteEditor, closePaletteEditor, isPaletteEditorOpen } from "./editor.js";
 
@@ -12,9 +13,8 @@ const baseName = (n) => n.replace(/\.[^.]+$/, "");
 const safeName = (s) => s.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").replace(/^\.+/, "").trim().slice(0, 80);
 let uid = 0;
 const newId = (p) => p + (++uid).toString(36) + Math.random().toString(36).slice(2, 6);
-const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
-/** Saves a blob under a suggested name. Resolves false if the user cancelled. */
+/** Resolves false if the user cancels. */
 async function download(blob, name) {
   const tauri = globalThis.__TAURI__?.core;
   if (tauri) {
@@ -155,18 +155,12 @@ async function pixels(img, w, h) {
   return { canvas: c, ctx, data: ctx.getImageData(0, 0, w, h) };
 }
 
-/** Runs the whole pipeline (smoothing, contrast, dither, nearest colour) on ImageData, in place. */
-function applyFx(data, b) {
-  setPalette(palette(b.paletteId).colors, b.lightness);
-  process(data, fxOf(b));
-}
+let previewCore = null;
 
-/** Full-resolution, palette-mapped PNG of one image. */
-async function processFull(img, b) {
-  const { canvas, ctx, data } = await pixels(img, img.w, img.h);
-  applyFx(data, b);
-  ctx.putImageData(data, 0, 0);
-  return canvas.convertToBlob({ type: "image/png" });
+const jobOf = (b) => ({ colors: palette(b.paletteId).colors, lightness: b.lightness, fx: fxOf(b) });
+
+async function renderPng(core, img, b) {
+  return core.call("renderPng", { file: img.file, width: img.w, height: img.h, ...jobOf(b) });
 }
 
 // -------------------------------------------------------------- mutations --
@@ -609,9 +603,10 @@ function renderChrome() {
   const img = currentImage();
   const anyItems = S.batches.some((x) => x.items.length);
   const exp = $("export-all");
-  exp.disabled = S.exporting || !anyItems;
-  if (!S.exporting) exp.querySelector("span").textContent = "Export all .zip";
-  exp.title = anyItems ? "Process every batch at full resolution and download a .zip" : "Add images to a batch first";
+  exp.disabled = !S.exporting && !anyItems;
+  exp.toggleAttribute("data-exporting", S.exporting);
+  if (!S.exporting) exp.querySelector(".export-label").textContent = "Export all .zip";
+  exp.title = S.exporting ? "Cancel the export" : anyItems ? "Process every batch at full resolution and save a .zip" : "Add images to a batch first";
   $("download-one").disabled = !img || img.loading;
   $("dither-off").disabled = $("dither-on").disabled = !b;
   $("dither-on").setAttribute("aria-checked", String(!!b && isDithering(b)));
@@ -634,11 +629,12 @@ function renderChrome() {
 
 const stageLeft = $("stage-left");
 const stageRight = $("stage-right");
-const canvasOriginal = $("canvas-original");
-const canvasProcessed = $("canvas-processed");
+const canvasOriginal = document.createElement("canvas");
+const canvasProcessed = document.createElement("canvas");
 const viewer = new Viewer({
   stages: [stageLeft, stageRight],
-  canvases: [canvasOriginal, canvasProcessed],
+  canvases: [$("canvas-original"), $("canvas-processed")],
+  sources: [canvasOriginal, canvasProcessed],
   onChange: () => {
     syncZoomUI();
     updatePreview();
@@ -677,7 +673,39 @@ function showEmpty(title, text) {
   previewKey = "";
 }
 
+let previewRunning = false;
+let previewQueued = false;
+let windowResizing = false;
+let resizeSettleTimer = 0;
+
+addEventListener("resize", () => {
+  windowResizing = true;
+  clearTimeout(resizeSettleTimer);
+  resizeSettleTimer = setTimeout(() => {
+    windowResizing = false;
+    updatePreview();
+  }, RESIZE_SETTLE_MS);
+});
+
 async function updatePreview() {
+  if (windowResizing) return;
+  if (previewRunning) {
+    previewQueued = true;
+    return;
+  }
+  previewRunning = true;
+  try {
+    await updatePreviewNow();
+  } finally {
+    previewRunning = false;
+    if (previewQueued) {
+      previewQueued = false;
+      updatePreview();
+    }
+  }
+}
+
+async function updatePreviewNow() {
   const b = batch();
   const img = currentImage();
   if (!b) return showEmpty("No batch yet", "Create a batch, give it a palette, then drag images onto it.");
@@ -715,17 +743,30 @@ async function updatePreview() {
 
   const sourceKey = `${img.id}|${w}|${hh}`;
   if (sourceKey !== drawnSourceKey) {
-    canvasOriginal.width = canvasProcessed.width = w;
-    canvasOriginal.height = canvasProcessed.height = hh;
+    canvasOriginal.width = w;
+    canvasOriginal.height = hh;
     canvasOriginal.getContext("2d").putImageData(src, 0, 0);
     drawnSourceKey = sourceKey;
+    viewer.draw();
   }
 
   const t0 = performance.now();
-  const out = new ImageData(new Uint8ClampedArray(src.data), w, hh);
-  applyFx(out, b);
+  const copy = new Uint8ClampedArray(src.data);
+  let buf;
+  try {
+    previewCore ??= new CoreWorker();
+    buf = await previewCore.call("process", { pixels: copy.buffer, width: w, height: hh, ...jobOf(b) }, [copy.buffer]);
+  } catch (e) {
+    previewKey = "";
+    if (token === previewToken) toast(`Preview failed: ${e.message}`);
+    return;
+  }
+  if (token !== previewToken) return;
   const ms = performance.now() - t0;
-  canvasProcessed.getContext("2d").putImageData(out, 0, 0);
+  canvasProcessed.width = w;
+  canvasProcessed.height = hh;
+  canvasProcessed.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(buf), w, hh), 0, 0);
+  viewer.draw();
   const t = ms < 10 ? ms.toFixed(1) : Math.round(ms);
   $("timing").textContent = full ? `${t} ms · full size` : `${t} ms`;
   $("timing").title = `Mapped ${w}×${hh} in ${ms.toFixed(1)} ms${full ? " (full resolution)" : ". Zoom in for full-resolution pixels. Export always runs at full resolution."}`;
@@ -740,7 +781,8 @@ function applyViewUI() {
   panes.dataset.show = S.showOriginal ? "original" : "processed";
   // In single view both canvases live in the right stage; in side-by-side the original goes left.
   const home = single ? stageRight : stageLeft;
-  if (canvasOriginal.parentElement !== home) home.prepend(canvasOriginal);
+  const shownOriginal = $("canvas-original");
+  if (shownOriginal.parentElement !== home) home.prepend(shownOriginal);
   $("view-side").setAttribute("aria-checked", String(!single));
   $("view-single").setAttribute("aria-checked", String(single));
   $("opt-original").hidden = !single;
@@ -777,12 +819,7 @@ function syncZoomUI() {
 
 // ---------------------------------------------------------------- export --
 
-/**
- * Where "Export all" writes the zip. In the desktop app each PNG goes straight to
- * the file (Rust writes it as it arrives), so memory stays at about one image.
- * In the browser the zip is built in memory and downloaded at the end.
- * Resolves null if the user cancelled the save dialog.
- */
+/** Streams to disk in the desktop app, builds in memory in the browser. Resolves null if cancelled. */
 async function openZipSink(name) {
   const tauri = globalThis.__TAURI__?.core;
   if (tauri) {
@@ -802,12 +839,22 @@ async function openZipSink(name) {
   };
 }
 
+let exportRun = null;
+
+function cancelExport() {
+  if (!exportRun) return;
+  exportRun.cancelled = true;
+  exportRun.core.terminate();
+}
+
 async function exportAll() {
+  if (exportRun) return cancelExport();
   const jobs = S.batches.flatMap((b) => b.items.map((id) => [b, S.images.get(id)])).filter(([, img]) => img && !img.loading);
-  if (!jobs.length || S.exporting) return;
+  if (!jobs.length) return;
+  const run = (exportRun = { core: new CoreWorker(), cancelled: false });
   S.exporting = true;
   renderChrome();
-  const label = $("export-all").querySelector("span");
+  const label = $("export-all").querySelector(".export-label");
   const folders = new Map();
   const usedFolders = new Set();
   const usedNames = new Set();
@@ -826,21 +873,27 @@ async function exportAll() {
     for (let i = 0; i < jobs.length; i++) {
       const [b, img] = jobs[i];
       label.textContent = `Exporting ${i + 1}/${jobs.length}`;
+      $("export-all").setAttribute("aria-label", `Cancel export (${i} of ${jobs.length} done)`);
       if (!folders.has(b.id)) folders.set(b.id, unique(usedFolders, safeName(b.name) || "batch"));
       const folder = folders.get(b.id);
-      const blob = await processFull(img, b);
+      const png = await renderPng(run.core, img, b);
+      if (run.cancelled) throw new Cancelled();
       const file = unique(usedNames, `${folder}/${safeName(baseName(img.name)) || "image"}`, ".png");
-      await sink.add(file, new Uint8Array(await blob.arrayBuffer()));
-      await nextFrame();
+      await sink.add(file, new Uint8Array(png));
     }
+    if (run.cancelled) throw new Cancelled();
     const done = sink;
     sink = null;
     if (await done.finish()) toast(`Exported ${plural(jobs.length, "image")} from ${folders.size === 1 ? "1 batch" : `${folders.size} batches`}`);
   } catch (e) {
     await sink?.abort();
-    toast(`Export failed: ${e.message ?? e}. Try fewer or smaller images.`);
+    if (run.cancelled || e instanceof Cancelled) toast("Export cancelled");
+    else toast(`Export failed: ${e.message ?? e}. Try fewer or smaller images.`);
   } finally {
+    run.core.terminate();
+    exportRun = null;
     S.exporting = false;
+    $("export-all").removeAttribute("aria-label");
     renderChrome();
   }
 }
@@ -849,11 +902,14 @@ async function downloadOne() {
   const b = batch();
   const img = currentImage();
   if (!b || !img) return;
+  const core = new CoreWorker();
   try {
-    const blob = await processFull(img, b);
+    const blob = new Blob([await renderPng(core, img, b)], { type: "image/png" });
     await download(blob, `${safeName(baseName(img.name)) || "image"}-${safeName(palette(b.paletteId).name).replace(/\s+/g, "-").toLowerCase()}.png`);
   } catch (e) {
     toast(`Couldn't process ${img.name}: ${e.message}`);
+  } finally {
+    core.terminate();
   }
 }
 

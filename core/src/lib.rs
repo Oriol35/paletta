@@ -704,10 +704,8 @@ fn put32(v: &mut Vec<u8>, x: u32) {
     v.extend_from_slice(&x.to_le_bytes());
 }
 
-/// Why a zip entry could not be added.
 #[derive(Debug)]
 pub enum ZipError {
-    /// Over 65535 entries or 4 GiB (zip32 limits).
     TooLarge,
     Io(std::io::Error),
 }
@@ -727,10 +725,7 @@ impl From<std::io::Error> for ZipError {
     }
 }
 
-/// Streaming zip writer: stored entries (no compression, PNGs are already
-/// compressed), UTF-8 names, zip32. Each entry is written to `out` as soon as
-/// it is added; only the central directory (~50 bytes per file) stays in memory.
-/// The WebAssembly exports use it on a `Vec`, the desktop app on a file.
+/// Stored (uncompressed) zip32 entries, written to `out` as they are added.
 pub struct ZipWriter<W: Write> {
     out: W,
     written: u64,
@@ -741,19 +736,12 @@ pub struct ZipWriter<W: Write> {
 }
 
 impl<W: Write> ZipWriter<W> {
-    /// `dos_time`/`dos_date` stamp every entry.
     pub fn new(out: W, dos_time: u16, dos_date: u16) -> Self {
         ZipWriter { out, written: 0, central: Vec::new(), count: 0, dos_time, dos_date }
     }
 
-    /// Bytes written to `out` so far.
-    pub fn written(&self) -> u64 {
-        self.written
-    }
-
     pub fn add(&mut self, name: &[u8], data: &[u8]) -> Result<(), ZipError> {
         let (n, d) = (name.len() as u64, data.len() as u64);
-        // This entry, its central record and the end record must all stay below 4 GiB.
         let end = self.written + 30 + n + d + self.central.len() as u64 + 46 + n + 22;
         if self.count == u16::MAX || name.len() > u16::MAX as usize || end > u32::MAX as u64 {
             return Err(ZipError::TooLarge);
@@ -804,7 +792,6 @@ impl<W: Write> ZipWriter<W> {
         Ok(())
     }
 
-    /// Writes the central directory and returns the flushed writer.
     pub fn finish(mut self) -> std::io::Result<W> {
         let mut e = Vec::with_capacity(22);
         put32(&mut e, 0x0605_4B50);

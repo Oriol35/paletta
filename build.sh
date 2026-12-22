@@ -4,6 +4,7 @@
 #   ./build.sh            local server binary    -> target/release/paletta
 #   ./build.sh desktop    desktop app (Tauri)    -> target/release/paletta-desktop
 #   ./build.sh appimage   portable Linux app     -> target/release/bundle/appimage/Paletta_*.AppImage
+#   ./build.sh windows    portable Windows app   -> target/windows/Paletta/ (cross-compiled)
 set -euo pipefail
 cd "$(dirname "$0")"
 what="${1:-server}"
@@ -49,8 +50,22 @@ case "$what" in
     echo
     echo "Built $img ($(du -h "$img" | cut -f1))"
     ;;
+  windows)
+    # Cross-compiles with MinGW. The GNU target loads WebView2Loader.dll at runtime,
+    # so ship it next to the exe (a native MSVC build on Windows links it in instead).
+    need_tauri
+    command -v x86_64-w64-mingw32-gcc >/dev/null || { echo "Install MinGW: sudo pacman -S --needed mingw-w64-gcc" >&2; exit 1; }
+    rustup target list --installed | grep -qx x86_64-pc-windows-gnu || rustup target add x86_64-pc-windows-gnu
+    (cd desktop && cargo tauri build --no-bundle --target x86_64-pc-windows-gnu)
+    out=target/windows/Paletta
+    rm -rf "$out" && mkdir -p "$out"
+    cp target/x86_64-pc-windows-gnu/release/paletta-desktop.exe "$out/Paletta.exe"
+    cp target/x86_64-pc-windows-gnu/release/WebView2Loader.dll "$out/"
+    echo
+    echo "Built $out/ (Paletta.exe + WebView2Loader.dll, $(du -sh "$out" | cut -f1)). Copy the folder to Windows."
+    ;;
   *)
-    echo "usage: ./build.sh [server|desktop|appimage]" >&2
+    echo "usage: ./build.sh [server|desktop|appimage|windows]" >&2
     exit 2
     ;;
 esac

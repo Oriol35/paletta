@@ -174,7 +174,7 @@ export class Viewer {
       }
       const ctx = c.getContext("2d");
       ctx.clearRect(0, 0, cw, ch);
-      if (!this.iw || !src.width || !src.height) return;
+      if (!this.iw || !src.width || !src.height || getComputedStyle(c).visibility === "hidden") return;
       const dx = Math.round(this.x * k), dy = Math.round(this.y * k);
       const dw = Math.round(this.iw * this.scale * k), dh = Math.round(this.ih * this.scale * k);
       ctx.imageSmoothingEnabled = dw < src.width;

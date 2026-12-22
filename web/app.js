@@ -119,7 +119,7 @@ async function importFiles(files) {
   await Promise.all(jobs);
   if (bad.length) {
     const what = bad.length === 1 ? bad[0] : plural(bad.length, "file");
-    toast(`Couldn't read ${what}. Paletta reads PNG, JPG, WebP, GIF, AVIF and BMP.`);
+    toastError(`Couldn't read ${what}. Paletta reads PNG, JPG, WebP, GIF, AVIF and BMP.`);
   }
   render();
   return ids.filter((id) => S.images.has(id));
@@ -755,7 +755,7 @@ async function updatePreviewNow() {
     buf = await previewCore.call("process", { pixels: copy.buffer, width: w, height: hh, ...jobOf(b) }, [copy.buffer]);
   } catch (e) {
     previewKey = "";
-    if (token === previewToken) toast(`Preview failed: ${e.message}`);
+    if (token === previewToken) toastError(`Preview failed: ${e.message}`);
     return;
   }
   if (token !== previewToken) return;
@@ -884,7 +884,7 @@ async function exportAll() {
   } catch (e) {
     await sink?.abort();
     if (run.cancelled || e instanceof Cancelled) toast("Export cancelled");
-    else toast(`Export failed: ${e.message ?? e}. Try fewer or smaller images.`);
+    else toastError(`Export failed: ${e.message ?? e}. Try fewer or smaller images.`);
   } finally {
     run.core.terminate();
     exportRun = null;
@@ -903,7 +903,7 @@ async function downloadOne() {
     const blob = new Blob([await renderPng(core, img, b)], { type: "image/png" });
     await download(blob, `${safeName(baseName(img.name)) || "image"}-${safeName(palette(b.paletteId).name).replace(/\s+/g, "-").toLowerCase()}.png`);
   } catch (e) {
-    toast(`Couldn't process ${img.name}: ${e.message}`);
+    toastError(`Couldn't process ${img.name}: ${e.message}`);
   } finally {
     core.terminate();
   }
@@ -1132,10 +1132,10 @@ async function paletteFromImage() {
     const s = Math.min(1, 128 / Math.max(img.w, img.h));
     const { data } = await pixels(img, Math.max(1, Math.round(img.w * s)), Math.max(1, Math.round(img.h * s)));
     const colors = extractPalette(data, S.fromImageCount);
-    if (!colors.length) return toast(`${img.name} has no visible pixels to take colours from.`);
+    if (!colors.length) return toastError(`${img.name} has no visible pixels to take colours from.`);
     startPaletteEdit(null, { isNew: true, draft: { name: `${baseName(img.name)} palette`.slice(0, 40), colors } });
   } catch (e) {
-    toast(`Couldn't read colours from ${img.name}: ${e.message}`);
+    toastError(`Couldn't read colours from ${img.name}: ${e.message}`);
   }
 }
 
@@ -1260,7 +1260,7 @@ async function persistPalettes(okMessage) {
     await storeSaved(toSave);
     if (okMessage) toast(okMessage);
   } catch (e) {
-    toast(`Couldn't save palettes to disk (${e.message}). They'll last until you close the tab.`);
+    toastError(`Couldn't save palettes to disk (${e.message}). They'll last until you close Paletta.`);
   }
 }
 
@@ -1272,12 +1272,14 @@ let toastShown = null;
 let toastTimer = 0;
 
 /** Queues a message; `action` ({ label, fn, onExpire }) adds a button such as Undo. */
-function toast(msg, action) {
+function toast(msg, action, kind = "info") {
   const same = (t) => t.msg === msg && !t.action && !action;
   if ((toastShown && same(toastShown)) || toastQueue.some(same)) return;
-  toastQueue.push({ msg, action });
+  toastQueue.push({ msg, action, kind });
   if (!toastShown) showNextToast();
 }
+
+const toastError = (msg) => toast(msg, null, "error");
 
 function showNextToast() {
   const el = $("toast");
@@ -1286,7 +1288,8 @@ function showNextToast() {
     el.hidden = true;
     return;
   }
-  const { msg, action } = toastShown;
+  const { msg, action, kind } = toastShown;
+  el.classList.toggle("error", kind === "error");
   el.replaceChildren(
     ...[h("span", {}, msg),
     action &&
@@ -1487,7 +1490,7 @@ async function boot() {
     }
     render();
   } catch (e) {
-    toast(`Couldn't load saved palettes (${e.message}).`);
+    toastError(`Couldn't load saved palettes (${e.message}).`);
   }
 }
 

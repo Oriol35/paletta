@@ -23,6 +23,8 @@
   --accent-hover: #ff7352;
   --accent-ink: #1b1726;
   --drop-hint: #ff5a361f;
+  --error-bg: #ffd6cf;
+  --error-ink: #1b1726;
   --bg-1: #fff1d6;
   --bg-2: #ffc9a3;
   --bg-3: #f78fb3;
@@ -767,6 +769,7 @@ input[type="range"].hsl::-moz-range-thumb {
   max-width: calc(100vw - 48px);
 }
 .toast[hidden] { display: none; }
+.toast.error { background: var(--error-bg); color: var(--error-ink); }
 .toast .btn { height: 32px; }
 
 /* -------------------------------------------------------- responsive --- */

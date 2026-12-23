@@ -181,7 +181,7 @@ label.btn, label.dropzone { user-select: none; }
 .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
 .btn.primary:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn.primary:disabled { box-shadow: none; }
+.btn.primary:disabled { box-shadow: none; opacity: 1; background: var(--surface); color: var(--ink-muted); font-weight: 400; }
 .swap { display: inline-grid; }
 .swap > * { grid-area: 1 / 1; }
 .cancel-label { visibility: hidden; }

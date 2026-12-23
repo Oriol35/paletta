@@ -9,6 +9,9 @@ import { cssZoom } from "./ui.js";
 
 const MARGIN = 12; // breathing room around the image at "fit"
 const MAX_DEVICE_ZOOM = 48; // device pixels per image pixel
+// Zoom stops for the buttons and +/- keys, in device pixels per image pixel. Whole multiples
+// from 1 up keep every image pixel the same size on screen.
+const STOPS = [0.25, 1 / 3, 0.5, 2 / 3, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48];
 
 export class Viewer {
   /** @param {{ stages: HTMLElement[], canvases: HTMLCanvasElement[], sources: HTMLCanvasElement[], onChange: () => void }} o */
@@ -48,8 +51,9 @@ export class Viewer {
     if (!this.iw || w < 1 || h < 1) return 1;
     return Math.max(0.0005, Math.min((w - 2 * MARGIN) / this.iw, (h - 2 * MARGIN) / this.ih));
   }
+  /** Fit, or actual size when the image is small enough that fit is larger. */
   minScale() {
-    return this.fitScale();
+    return Math.min(this.fitScale(), 1 / this.k());
   }
   maxScale() {
     return Math.max(this.fitScale() * 2, MAX_DEVICE_ZOOM / this.k());
@@ -103,7 +107,7 @@ export class Viewer {
     cx ??= w / 2;
     cy ??= h / 2;
     const fit = this.fitScale();
-    scale = Math.min(this.maxScale(), Math.max(fit, scale));
+    scale = Math.min(this.maxScale(), Math.max(this.minScale(), scale));
     if (Math.abs(scale - fit) / fit < 0.004) return this.fit();
     const ix = (cx - this.x) / this.scale;
     const iy = (cy - this.y) / this.scale;
@@ -117,6 +121,30 @@ export class Viewer {
 
   zoomBy(factor, cx, cy) {
     this.zoomAt(this.scale * factor, cx, cy);
+  }
+
+  /** Steps to the next zoom stop in `dir` (1 in, -1 out). Fit counts as a stop. */
+  zoomStep(dir) {
+    if (!this.iw) return;
+    const k = this.k();
+    const min = this.minScale(), max = this.maxScale();
+    const fit = this.fitScale();
+    const stops = [...STOPS.map((s) => s / k).filter((s) => Math.abs(s / fit - 1) > 0.1), fit, max]
+      .filter((s) => s >= min * 0.999 && s <= max * 1.001)
+      .sort((a, b) => a - b);
+    const next = dir > 0 ? stops.find((s) => s > this.scale * 1.01) : stops.findLast((s) => s < this.scale * 0.99);
+    if (next !== undefined) this.zoomAt(next);
+  }
+
+  /** Lowest and highest zoom, as percentages of device pixels. */
+  percentRange() {
+    const k = this.k() * 100;
+    return { min: this.minScale() * k, max: this.maxScale() * k };
+  }
+
+  /** Zooms to `pct` percent of device pixels, clamped to the allowed range. */
+  zoomToPercent(pct) {
+    this.zoomAt(pct / 100 / this.k());
   }
 
   /** One image pixel per device pixel (or 2x fit for small images that already exceed that). */
@@ -141,7 +169,7 @@ export class Viewer {
       // Keep the image point at the centre of the stage where it was.
       const cx = (this.last.w / 2 - this.x) / this.scale;
       const cy = (this.last.h / 2 - this.y) / this.scale;
-      this.scale = Math.max(this.fitScale(), Math.min(this.maxScale(), this.scale));
+      this.scale = Math.max(this.minScale(), Math.min(this.maxScale(), this.scale));
       this.x = w / 2 - cx * this.scale;
       this.y = h / 2 - cy * this.scale;
       this.clamp();

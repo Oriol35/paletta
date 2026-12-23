@@ -75,9 +75,12 @@ stay loopback-only). On WSL, open `http://localhost:7878` in your Windows browse
 | Key | Action |
 | --- | --- |
 | ↑ / ↓ (k / j) | Previous / next image in the batch |
+| Ctrl+↑ / ↓ / ← / → | Previous / next image from anywhere, Library included (only Ctrl+↑ / ↓ in text fields) |
 | v | Toggle side by side / single view |
 | Space | Single view: flip between original and result |
 | + / - / 0 / 1 | Zoom in / out / fit / 100% (also scroll wheel, double-click) |
+| % | Type a zoom level (also click the zoom percentage) |
+| s | Download the current image as PNG |
 | d | Toggle dithering for the batch |
 | a | Add selected Library images to the current batch |
 | Delete | Remove selected Library images, or the current image from its batch |

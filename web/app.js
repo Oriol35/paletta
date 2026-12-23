@@ -60,6 +60,7 @@ const S = {
   lastPalette: BUILTIN[0].id,
   viewMode: "side", // "side" | "single"
   showOriginal: false, // single view: which image is showing
+  resultName: "Processed", // label for the processed image: the batch's palette name
   libSel: new Set(),
   libAnchor: null,
   exporting: false,
@@ -615,7 +616,8 @@ function renderChrome() {
     ? `${String(S.idx + 1).padStart(2, "0")}/${String(b.items.length).padStart(2, "0")}  ${img.name}${img.w ? `  ${img.w}×${img.h}` : ""}`
     : "";
   const pal = b ? palette(b.paletteId) : null;
-  $("processed-label").textContent = pal ? pal.name : "Processed";
+  S.resultName = pal ? pal.name : "Processed";
+  syncCompareLabel();
   $("processed-strip").replaceChildren(...(pal ? pal.colors.map((c) => h("i", { style: { background: c } })) : []));
 }
 
@@ -787,9 +789,7 @@ function applyViewUI() {
   if (shownOriginal.parentElement !== home) home.prepend(shownOriginal);
   $("view-side").setAttribute("aria-checked", String(!single));
   $("view-single").setAttribute("aria-checked", String(single));
-  $("opt-original").hidden = !single;
-  $("opt-original").setAttribute("aria-pressed", String(single && S.showOriginal));
-  $("opt-processed").setAttribute("aria-pressed", String(!single || !S.showOriginal));
+  syncCompareLabel();
   stageRight.setAttribute("aria-label", single ? "Image. Press Space to flip between original and result. Scroll to zoom, drag to pan." : "Processed image. Scroll to zoom, drag to pan, double-click to toggle fit and 100%.");
   viewer.refresh();
 }
@@ -803,6 +803,17 @@ function setViewMode(mode) {
   applyViewUI();
 }
 
+function syncCompareLabel() {
+  const single = S.viewMode === "single";
+  const showingOriginal = single && S.showOriginal;
+  const name = S.resultName ?? "Processed";
+  const toggle = $("compare-toggle");
+  $("compare-label").textContent = showingOriginal ? "Original" : name;
+  toggle.tabIndex = single ? 0 : -1;
+  toggle.title = single ? `Showing the ${showingOriginal ? "original" : "result"}; click or press Space to show the ${showingOriginal ? "result" : "original"}` : "";
+  toggle.setAttribute("aria-label", single ? `Showing ${showingOriginal ? "original" : name}. Press to flip.` : name);
+}
+
 /** Single view: flip between the original and the processed image, keeping zoom and pan. */
 function toggleCompare(force) {
   if (S.viewMode !== "single") return;
@@ -810,9 +821,82 @@ function toggleCompare(force) {
   applyViewUI();
 }
 
+const formatPercent = (pct) => (pct >= 10 ? String(Math.round(pct)) : pct.toFixed(1));
+
+/** Accepts "350", "350%" or "12.5"; anything else is null. */
+function parsePercent(text) {
+  const m = /^\s*(\d+(?:\.\d*)?|\.\d+)\s*%?\s*$/.exec(text);
+  const n = m ? parseFloat(m[1]) : NaN;
+  return n > 0 ? n : null;
+}
+
+function openZoomInput() {
+  if (!currentImage() || $("panes").querySelector(".preview-empty:not([hidden])")) return;
+  const input = $("zoom-input");
+  const { min, max } = viewer.percentRange();
+  input.value = input.dataset.start = formatPercent(viewer.percent());
+  input.title = `${formatPercent(min)}–${formatPercent(max)}%. Enter to apply, Esc to cancel, ↑/↓ to step.`;
+  input.classList.remove("out-of-range");
+  $("zoom-level").hidden = true;
+  input.hidden = false;
+  input.focus();
+  input.select();
+}
+
+function closeZoomInput(apply) {
+  const input = $("zoom-input");
+  if (input.hidden) return;
+  const pct = parsePercent(input.value);
+  input.hidden = true;
+  $("zoom-level").hidden = false;
+  if (apply && pct !== null && input.value !== input.dataset.start) viewer.zoomToPercent(pct);
+  if (document.activeElement === document.body || !document.activeElement) stageRight.focus({ preventScroll: true });
+  syncZoomUI();
+}
+
+function wireZoomInput() {
+  const input = $("zoom-input");
+  input.addEventListener("input", () => {
+    // Keep digits, one decimal point with one digit after it, and a trailing %.
+    let v = input.value.replace(/[^\d.%]/g, "");
+    const pct = v.includes("%");
+    v = v.replace(/%/g, "");
+    const dot = v.indexOf(".");
+    if (dot !== -1) v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, "").slice(0, 1);
+    v += pct ? "%" : "";
+    if (v !== input.value) {
+      const caret = Math.max(0, input.selectionStart - (input.value.length - v.length));
+      input.value = v;
+      input.setSelectionRange(caret, caret);
+    }
+    const n = parsePercent(v);
+    const { min, max } = viewer.percentRange();
+    input.classList.toggle("out-of-range", n !== null && (n < min - 0.05 || n > max + 0.05));
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      closeZoomInput(true);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      closeZoomInput(false);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const n = parsePercent(input.value);
+      if (n !== null) viewer.zoomToPercent(n);
+      viewer.zoomStep(e.key === "ArrowUp" ? 1 : -1);
+      input.value = input.dataset.start = formatPercent(viewer.percent());
+      input.classList.remove("out-of-range");
+      input.select();
+    }
+  });
+  input.addEventListener("blur", () => closeZoomInput(true));
+}
+
 function syncZoomUI() {
   const pct = viewer.percent();
-  $("zoom-level").textContent = `${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%`;
+  $("zoom-level").textContent = `${formatPercent(pct)}%`;
   $("zoom-out").disabled = !viewer.canZoomOut();
   $("zoom-in").disabled = !viewer.canZoomIn();
   $("zoom-fit").disabled = viewer.fitted;
@@ -1354,7 +1438,15 @@ function onKey(e) {
     }
     if (!$("palette-popover").hidden) return closePicker();
   }
-  if (t.closest("input, textarea, select, [contenteditable]")) return;
+  const ctrlStep = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  const inText = t.closest("input, textarea, select, [contenteditable]");
+  if (ctrlStep && e.ctrlKey && !e.altKey && !e.shiftKey && !isPaletteEditorOpen() && $("palette-popover").hidden) {
+    // Ctrl+←/→ keeps its word-jump meaning inside text fields.
+    if (inText && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
+    e.preventDefault();
+    return step(ctrlStep);
+  }
+  if (inText) return;
   if (t.closest("#palette-popover, #palette-editor") || e.ctrlKey || e.metaKey || e.altKey) return;
   const inLibrary = t.closest("#library-grid");
   switch (e.key) {
@@ -1384,15 +1476,22 @@ function onKey(e) {
       viewer.fit();
       break;
     case "1":
-      viewer.actual();
+      viewer.zoomToPercent(100);
+      break;
+    case "%":
+      e.preventDefault();
+      openZoomInput();
       break;
     case "+":
     case "=":
-      viewer.zoomBy(1.5);
+      viewer.zoomStep(1);
       break;
     case "-":
     case "_":
-      viewer.zoomBy(1 / 1.5);
+      viewer.zoomStep(-1);
+      break;
+    case "s":
+      if (!e.repeat && !$("download-one").disabled) downloadOne();
       break;
     case "d":
       if (batch()) setDither(!isDithering(batch()));
@@ -1461,12 +1560,12 @@ async function boot() {
   });
   $("view-side").addEventListener("click", () => setViewMode("side"));
   $("view-single").addEventListener("click", () => setViewMode("single"));
-  $("opt-original").addEventListener("click", () => toggleCompare(true));
-  $("opt-processed").addEventListener("click", () => toggleCompare(false));
-  $("zoom-out").addEventListener("click", () => viewer.zoomBy(1 / 1.5));
-  $("zoom-in").addEventListener("click", () => viewer.zoomBy(1.5));
+  $("compare-toggle").addEventListener("click", () => toggleCompare());
+  $("zoom-out").addEventListener("click", () => viewer.zoomStep(-1));
+  $("zoom-in").addEventListener("click", () => viewer.zoomStep(1));
   $("zoom-fit").addEventListener("click", () => viewer.fit());
-  $("zoom-level").addEventListener("click", () => viewer.actual());
+  $("zoom-level").addEventListener("click", openZoomInput);
+  wireZoomInput();
   try {
     if (localStorage.getItem("paletta-view") === "single") S.viewMode = "single";
   } catch {}

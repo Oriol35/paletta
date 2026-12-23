@@ -5,9 +5,11 @@
 Turn images into pixel art with the colour palette you pick.
 Everything runs on your machine. Nothing is uploaded.
 
+**[Download](https://github.com/Oriol35/paletta/releases/latest)** · [Build from source](BUILDING.md) · [MIT License](LICENSE)
+
 ## Download
 
-Get the latest version from the [Releases](https://github.com/Oriol35/paletta/releases) page.
+Grab the latest version from [Releases](https://github.com/Oriol35/paletta/releases/latest).
 
 **Windows**
 
@@ -27,7 +29,7 @@ chmod +x Paletta.AppImage
 ./Paletta.AppImage
 ```
 
-Other ways to run it (from source, as a local web app): see [BUILDING.md](BUILDING.md).
+Prefer to build it yourself, or run it in your browser? See [BUILDING.md](BUILDING.md).
 
 ## What it does
 
@@ -62,3 +64,7 @@ Saved palettes live in one file:
 
 - Linux: `~/.local/share/paletta/palettes.json`
 - Windows: `%APPDATA%\paletta\palettes.json`
+
+## License
+
+MIT. See [LICENSE](LICENSE).

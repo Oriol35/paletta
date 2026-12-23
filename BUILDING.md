@@ -1,5 +1,7 @@
 # Building Paletta
 
+[Back to README](README.md)
+
 You need Rust and the WebAssembly target. No Node or npm.
 
 ## Setup (Arch Linux)

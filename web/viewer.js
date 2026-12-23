@@ -9,6 +9,7 @@ import { cssZoom } from "./ui.js";
 
 const MARGIN = 12; // breathing room around the image at "fit"
 const MAX_DEVICE_ZOOM = 48; // device pixels per image pixel
+const SNAP_DELAY_MS = 160; // wheel idle time before snapping to whole pixels
 // Zoom stops for the buttons and +/- keys, in device pixels per image pixel. Whole multiples
 // from 1 up keep every image pixel the same size on screen.
 const STOPS = [0.25, 1 / 3, 0.5, 2 / 3, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48];
@@ -136,6 +137,17 @@ export class Viewer {
     if (next !== undefined) this.zoomAt(next);
   }
 
+  /** From 100% up, moves to the nearest whole multiple (or fit, if closer) so every image pixel is the same size. */
+  snapToPixels(cx, cy) {
+    const k = this.k();
+    const device = this.scale * k;
+    if (this.fitted || device < 1) return;
+    const fit = this.fitScale();
+    const candidates = [Math.floor(device) / k, Math.ceil(device) / k, fit];
+    const target = candidates.reduce((a, b) => (Math.abs(Math.log(b / this.scale)) < Math.abs(Math.log(a / this.scale)) ? b : a));
+    if (Math.abs(target / this.scale - 1) > 0.001) this.zoomAt(target, cx, cy);
+  }
+
   /** Lowest and highest zoom, as percentages of device pixels. */
   percentRange() {
     const k = this.k() * 100;
@@ -239,6 +251,11 @@ export class Viewer {
         else if (e.deltaMode === 2) dy *= 400;
         const p = this.point(e, stage);
         this.zoomBy(Math.exp(-dy * (e.ctrlKey ? 0.012 : 0.0018)), p.x, p.y);
+        clearTimeout(this.snapTimer);
+        const settled = this.scale;
+        this.snapTimer = setTimeout(() => {
+          if (this.scale === settled) this.snapToPixels(p.x, p.y);
+        }, SNAP_DELAY_MS);
       },
       { passive: false }
     );

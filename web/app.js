@@ -158,6 +158,7 @@ async function pixels(img, w, h) {
 }
 
 let previewCore = null;
+let savingOne = false; // a single-image PNG is being rendered and saved
 
 const jobOf = (b) => ({ colors: palette(b.paletteId).colors, lightness: b.lightness, fx: fxOf(b) });
 
@@ -609,7 +610,7 @@ function renderChrome() {
   exp.toggleAttribute("data-exporting", S.exporting);
   if (!S.exporting) exp.querySelector(".export-label").textContent = "Export all .zip";
   exp.title = S.exporting ? "Cancel the export" : anyItems ? "Process every batch at full resolution and save a .zip" : "Add images to a batch first";
-  $("download-one").disabled = !img || img.loading;
+  $("download-one").disabled = !img || img.loading || savingOne;
   syncAdvanced();
   $("preview-batch").textContent = b ? b.name : "No batch";
   $("preview-meta").textContent = img
@@ -987,7 +988,9 @@ async function exportAll() {
 async function downloadOne() {
   const b = batch();
   const img = currentImage();
-  if (!b || !img) return;
+  if (!b || !img || savingOne) return;
+  savingOne = true;
+  renderChrome();
   const core = new CoreWorker();
   try {
     const blob = new Blob([await renderPng(core, img, b)], { type: "image/png" });
@@ -996,6 +999,8 @@ async function downloadOne() {
     toastError(`Couldn't process ${img.name}: ${e.message}`);
   } finally {
     core.terminate();
+    savingOne = false;
+    renderChrome();
   }
 }
 

@@ -408,7 +408,7 @@ function renderLibrary() {
           dataset: { key: "lib-" + id },
           onclick: (e) => libClick(e, id),
           onkeydown: (e) => {
-            if (e.key === " " || e.key === "Enter") {
+            if ((e.key === " " || e.key === "Enter") && e.target === e.currentTarget) {
               e.preventDefault();
               libClick(e, id, true);
             }
@@ -1433,6 +1433,31 @@ function toggleTheme() {
 // ------------------------------------------------------------- keyboard --
 
 let swallowSpaceUp = false;
+let pointerDown = false;
+let mouseFocused = null; // the element a click focused; Space never acts on it
+
+function isTextField(t) {
+  if (t.closest("textarea, select, [contenteditable]")) return true;
+  return t.tagName === "INPUT" && !["range", "checkbox", "radio", "button", "submit", "color", "file"].includes(t.type);
+}
+
+/**
+ * Space flips the single view unless a control was reached with the keyboard (Tab, arrows): that
+ * control keeps its own Space. After a click on a button, slider or thumbnail, Space no longer
+ * re-presses it; inside the palette picker and editor it then does nothing.
+ */
+function onSpace(e) {
+  if (e.key !== " " || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (isTextField(t)) return;
+  const control = t.closest("button, input, a[href], label, [tabindex]:not(.vp-stage)");
+  if (control && t !== mouseFocused) return;
+  e.preventDefault();
+  e.stopPropagation();
+  swallowSpaceUp = true;
+  if (e.repeat || isPaletteEditorOpen() || !$("palette-popover").hidden) return;
+  if (S.viewMode === "single" && currentImage()) toggleCompare();
+}
 
 function onKey(e) {
   const t = e.target;
@@ -1442,6 +1467,11 @@ function onKey(e) {
       return closePaletteEditor();
     }
     if (!$("palette-popover").hidden) return closePicker();
+  }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "o") {
+    e.preventDefault();
+    if (!isPaletteEditorOpen()) $("file-input").click();
+    return;
   }
   const ctrlStep = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[e.key];
   const inText = t.closest("input, textarea, select, [contenteditable]");
@@ -1466,13 +1496,6 @@ function onKey(e) {
       if (inLibrary) return;
       e.preventDefault();
       step(1);
-      break;
-    case " ":
-      // Single view: flip between original and result, keeping zoom and pan.
-      if (S.viewMode !== "single" || !currentImage() || inLibrary || t.closest(".batch-list, #dropzone")) return;
-      e.preventDefault();
-      swallowSpaceUp = true; // a focused button would otherwise "click" on key release
-      toggleCompare();
       break;
     case "v":
       setViewMode(S.viewMode === "side" ? "single" : "side");
@@ -1556,6 +1579,12 @@ async function boot() {
   $("adv-reset").addEventListener("click", resetAdvanced);
   $("car-prev").addEventListener("click", () => step(-1));
   $("car-next").addEventListener("click", () => step(1));
+  addEventListener("pointerdown", () => (pointerDown = true), true);
+  // Cleared a task later, so focus moved by the click handler itself (a re-render) still counts as the click's.
+  addEventListener("pointerup", () => setTimeout(() => (pointerDown = false)), true);
+  addEventListener("pointercancel", () => (pointerDown = false), true);
+  addEventListener("focusin", (e) => (mouseFocused = pointerDown ? e.target : null));
+  addEventListener("keydown", onSpace, true);
   addEventListener("keydown", onKey);
   addEventListener("keyup", (e) => {
     if (e.key === " " && swallowSpaceUp) {

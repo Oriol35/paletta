@@ -9,7 +9,7 @@ import { cssZoom } from "./ui.js";
 
 const MARGIN = 12; // breathing room around the image at "fit"
 const MAX_DEVICE_ZOOM = 48; // device pixels per image pixel
-const SNAP_DELAY_MS = 160; // wheel idle time before snapping to whole pixels
+const WHEEL_STEP = 0.15; // accumulated log-zoom that moves the wheel one stop above 100%
 // Zoom stops for the buttons and +/- keys, in device pixels per image pixel. Whole multiples
 // from 1 up keep every image pixel the same size on screen.
 const STOPS = [0.25, 1 / 3, 0.5, 2 / 3, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48];
@@ -124,28 +124,49 @@ export class Viewer {
     this.zoomAt(this.scale * factor, cx, cy);
   }
 
-  /** Steps to the next zoom stop in `dir` (1 in, -1 out). Fit counts as a stop. */
-  zoomStep(dir) {
-    if (!this.iw) return;
+  /** Zoom stops in scale units, ascending, within the allowed range. Fit and the maximum count as stops. */
+  stops() {
     const k = this.k();
     const min = this.minScale(), max = this.maxScale();
     const fit = this.fitScale();
-    const stops = [...STOPS.map((s) => s / k).filter((s) => Math.abs(s / fit - 1) > 0.1), fit, max]
+    return [...STOPS.map((s) => s / k).filter((s) => Math.abs(s / fit - 1) > 0.1), fit, max]
       .filter((s) => s >= min * 0.999 && s <= max * 1.001)
       .sort((a, b) => a - b);
+  }
+
+  /** Steps to the next zoom stop in `dir` (1 in, -1 out). Fit counts as a stop. */
+  zoomStep(dir) {
+    if (!this.iw) return;
+    const stops = this.stops();
     const next = dir > 0 ? stops.find((s) => s > this.scale * 1.01) : stops.findLast((s) => s < this.scale * 0.99);
     if (next !== undefined) this.zoomAt(next);
   }
 
-  /** From 100% up, moves to the nearest whole multiple (or fit, if closer) so every image pixel is the same size. */
-  snapToPixels(cx, cy) {
+  /**
+   * Wheel zoom: smooth below 100%, stopping exactly at 100%; from there up it moves between the
+   * whole-pixel stops (and fit), so the zoom never lands on an uneven size that needs correcting.
+   */
+  wheelZoom(logDelta, cx, cy) {
     const k = this.k();
     const device = this.scale * k;
-    if (this.fitted || device < 1) return;
-    const fit = this.fitScale();
-    const candidates = [Math.floor(device) / k, Math.ceil(device) / k, fit];
-    const target = candidates.reduce((a, b) => (Math.abs(Math.log(b / this.scale)) < Math.abs(Math.log(a / this.scale)) ? b : a));
-    if (Math.abs(target / this.scale - 1) > 0.001) this.zoomAt(target, cx, cy);
+    const stepped = device > 1.001 || (device > 0.999 && logDelta > 0);
+    if (!stepped) {
+      this.wheelAcc = 0;
+      let next = this.scale * Math.exp(logDelta);
+      if (device < 0.999 && next * k > 0.97) next = 1 / k; // 100% is a stop on the way in
+      return this.zoomAt(next, cx, cy);
+    }
+    if (Math.sign(logDelta) !== Math.sign(this.wheelAcc || 0)) this.wheelAcc = 0;
+    this.wheelAcc = (this.wheelAcc || 0) + logDelta;
+    const n = Math.floor(Math.abs(this.wheelAcc) / WHEEL_STEP);
+    if (!n) return;
+    const dir = Math.sign(this.wheelAcc);
+    this.wheelAcc -= dir * n * WHEEL_STEP;
+    const stops = this.stops().filter((st) => st * k >= 0.999);
+    const i = dir > 0 ? stops.findIndex((st) => st > this.scale * 1.01) : stops.findLastIndex((st) => st < this.scale * 0.99);
+    if (i < 0) return;
+    const next = stops[Math.max(0, Math.min(stops.length - 1, i + dir * (n - 1)))];
+    this.zoomAt(next, cx, cy);
   }
 
   /** Lowest and highest zoom, as percentages of device pixels. */
@@ -250,12 +271,7 @@ export class Viewer {
         if (e.deltaMode === 1) dy *= 16;
         else if (e.deltaMode === 2) dy *= 400;
         const p = this.point(e, stage);
-        this.zoomBy(Math.exp(-dy * (e.ctrlKey ? 0.012 : 0.0018)), p.x, p.y);
-        clearTimeout(this.snapTimer);
-        const settled = this.scale;
-        this.snapTimer = setTimeout(() => {
-          if (this.scale === settled) this.snapToPixels(p.x, p.y);
-        }, SNAP_DELAY_MS);
+        this.wheelZoom(-dy * (e.ctrlKey ? 0.012 : 0.0018), p.x, p.y);
       },
       { passive: false }
     );

@@ -1,5 +1,7 @@
 # Paletta
 
+![Paletta in dark and light mode: a frog photo and its Moss 4 version side by side](docs/preview.webp)
+
 Maps images onto colour palettes, pixel-art style. Runs as a desktop app (Linux, Windows) or as a
 local server you open in a browser. Images never leave your machine: all processing runs in
 WebAssembly.
@@ -74,11 +76,12 @@ stay loopback-only). On WSL, open `http://localhost:7878` in your Windows browse
 
 | Key | Action |
 | --- | --- |
+| Ctrl+O | Open images |
 | ↑ / ↓ (k / j) | Previous / next image in the batch |
 | Ctrl+↑ / ↓ / ← / → | Previous / next image from anywhere, Library included (only Ctrl+↑ / ↓ in text fields) |
 | v | Toggle side by side / single view |
-| Space | Single view: flip between original and result |
-| + / - / 0 / 1 | Zoom in / out / fit / 100% (also scroll wheel, double-click) |
+| Space | Single view: flip between original and result (a control reached with Tab keeps its own Space) |
+| + / - / 0 / 1 | Zoom in / out / fit / 100%, 1 image pixel per screen pixel (also scroll wheel, double-click) |
 | % | Type a zoom level (also click the zoom percentage) |
 | s | Download the current image as PNG |
 | d | Toggle dithering for the batch |
